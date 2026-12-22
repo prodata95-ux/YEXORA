@@ -1,8 +1,5 @@
 {
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/wep.py"
-    }
+    { "source": "/(.*)", "destination": "/api/index" }
   ]
 }
