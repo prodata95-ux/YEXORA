@@ -10,10 +10,12 @@ from flask import Flask, request, jsonify, render_template_string
 
 app = Flask(__name__)
 
-DATA_FILE = "yexora_data.json"
-ORDERS_FILE = "yexora_orders.json"
-SETTINGS_FILE = "yexora_settings.json"
-USERS_FILE = "yexora_users.json"
+STORAGE_DIR = "/tmp" if (os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")) else "."
+
+DATA_FILE = os.path.join(STORAGE_DIR, "yexora_data.json")
+ORDERS_FILE = os.path.join(STORAGE_DIR, "yexora_orders.json")
+SETTINGS_FILE = os.path.join(STORAGE_DIR, "yexora_settings.json")
+USERS_FILE = os.path.join(STORAGE_DIR, "yexora_users.json")
 
 PENDING_VERIFICATIONS = {}
 
@@ -170,7 +172,10 @@ DEFAULT_SETTINGS = {
 
 def load_json(filepath, default_data):
     if not os.path.exists(filepath):
-        save_json(filepath, default_data)
+        try:
+            save_json(filepath, default_data)
+        except Exception:
+            pass
         return default_data
     try:
         with open(filepath, "r", encoding="utf-8") as f:
@@ -180,14 +185,20 @@ def load_json(filepath, default_data):
 
 
 def save_json(filepath, data):
+    parent = os.path.dirname(filepath)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-load_json(DATA_FILE, DEFAULT_PRODUCTS)
-load_json(ORDERS_FILE, [])
-load_json(SETTINGS_FILE, DEFAULT_SETTINGS)
-load_json(USERS_FILE, [])
+try:
+    load_json(DATA_FILE, DEFAULT_PRODUCTS)
+    load_json(ORDERS_FILE, [])
+    load_json(SETTINGS_FILE, DEFAULT_SETTINGS)
+    load_json(USERS_FILE, [])
+except Exception:
+    pass
 
 
 def send_gmail_verification_code(to_email: str, code: str):
@@ -1543,7 +1554,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const st = o.status || 'pending';
                 const statusLabel = getOrderStatusLabel(st);
                 const canComplete = (st === 'pending');
-                const canDispatch = (st === 'prepared' || st === 'completed' || st === 'pending');
                 const alreadyOut = (st === 'out_for_delivery');
 
                 return `
