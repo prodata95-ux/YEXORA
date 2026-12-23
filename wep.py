@@ -14,6 +14,7 @@ STORAGE_DIR = "/tmp" if (os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_
 
 DATA_FILE = os.path.join(STORAGE_DIR, "yexora_data.json")
 ORDERS_FILE = os.path.join(STORAGE_DIR, "yexora_orders.json")
+INSPECTIONS_FILE = os.path.join(STORAGE_DIR, "yexora_inspections.json")
 SETTINGS_FILE = os.path.join(STORAGE_DIR, "yexora_settings.json")
 USERS_FILE = os.path.join(STORAGE_DIR, "yexora_users.json")
 
@@ -32,6 +33,8 @@ DEFAULT_PRODUCTS = [
         "reviews_count": 318,
         "is_flash_deal": True,
         "is_hero_banner": True,
+        "sizes": [],
+        "available_colors": [],
         "images": [
             "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800&q=80",
             "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&q=80",
@@ -48,7 +51,7 @@ DEFAULT_PRODUCTS = [
     },
     {
         "id": "prod_2",
-        "name": "هاتف iPhone 15 Pro Max سعة 256 جيجابايت - تيتانيوم طبيعي - دعم 5G",
+        "name": "هاتف iPhone 15 Pro Max سعة 256 جيجابايت - دعم 5G",
         "brand": "Apple",
         "category": "موبايلات",
         "original_price": 68000,
@@ -58,6 +61,8 @@ DEFAULT_PRODUCTS = [
         "reviews_count": 542,
         "is_flash_deal": True,
         "is_hero_banner": True,
+        "sizes": [],
+        "available_colors": ["تيتانيوم طبيعي", "أسود", "أزرق", "أبيض"],
         "images": [
             "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&q=80",
             "https://images.unsplash.com/photo-1696446701796-da61225697cc?w=800&q=80"
@@ -72,30 +77,78 @@ DEFAULT_PRODUCTS = [
     },
     {
         "id": "prod_3",
-        "name": "ساعة ذكية رياضية Apple Watch Ultra 2 إطار تيتانيوم مع سوار برتقالي",
-        "brand": "Apple",
+        "name": "تيشيرت رياضي فاخر YEXORA قطن 100% - تشكيلة الأزياء",
+        "brand": "YEXORA",
         "category": "أزياء وساعات",
-        "original_price": 39500,
-        "price": 34999,
+        "original_price": 1450,
+        "price": 990,
         "in_stock": True,
         "rating": 4.9,
         "reviews_count": 195,
         "is_flash_deal": False,
         "is_hero_banner": False,
+        "sizes": ["S", "M", "L", "XL", "2XL", "3XL", "4XL"],
+        "available_colors": [],
         "images": [
-            "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=800&q=80",
-            "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=800&q=80"
+            "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80",
+            "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&q=80"
         ],
-        "description": "الساعة الأكثر صلابة وقدرة للمغامرين والرياضيين مع بطارية تدوم حتى 36 ساعة ومقاومة للماء حتى 100 متر.",
+        "description": "خامة قطنية مريحة عالية التحمل مناسبة للاستخدام اليومي مع توفر جميع المقاسات.",
         "specs": {
-            "الهيكل": "تيتانيوم 49 ملم",
-            "مقاومة الماء": "100 متر (EN13319)",
-            "البطارية": "حتى 36 ساعة",
-            "السطوع": "3000 شمعة"
+            "الخامة": "قطن 100%",
+            "المقاسات": "سمول حتى 4XL"
         }
     },
     {
         "id": "prod_4",
+        "name": "شقة تشطيب فاخر 185 متر - 3 غرف وريسبشن - إطلالة مفتوحة",
+        "brand": "YEXORA Estates",
+        "category": "عقارات",
+        "original_price": 4200000,
+        "price": 3950000,
+        "in_stock": True,
+        "rating": 4.9,
+        "reviews_count": 28,
+        "is_flash_deal": False,
+        "is_hero_banner": True,
+        "sizes": [],
+        "available_colors": [],
+        "images": [
+            "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80"
+        ],
+        "description": "وحدة سكنية جاهزة للمعاينة الفورية في موقع مميز - الحجز والمعاينة بموعد مسبق.",
+        "specs": {
+            "المساحة": "185 متر مربع",
+            "الغرف": "3 غرف + 3 حمام",
+            "الاستلام": "فوري"
+        }
+    },
+    {
+        "id": "prod_5",
+        "name": "سيارة SUV عائلية موديل حديث - ناقل حركة أوتوماتيك - فبريكا",
+        "brand": "YEXORA Auto",
+        "category": "سيارات",
+        "original_price": 1650000,
+        "price": 1580000,
+        "in_stock": True,
+        "rating": 4.8,
+        "reviews_count": 41,
+        "is_flash_deal": False,
+        "is_hero_banner": False,
+        "sizes": [],
+        "available_colors": [],
+        "images": [
+            "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&q=80"
+        ],
+        "description": "حالة ممتازة قابلة للفحص والمعاينة المباشرة مع إمكانية تحديد موعد معاينة.",
+        "specs": {
+            "الناقل": "أوتوماتيك",
+            "الحالة": "فبريكا",
+            "المعاينة": "متاحة يومياً"
+        }
+    },
+    {
+        "id": "prod_6",
         "name": "ماكينة تحضير قهوة الإسبريسو الاحترافية DeLonghi Dedica مع مضخة 15 بار",
         "brand": "DeLonghi",
         "category": "منزل ومطبخ",
@@ -106,6 +159,8 @@ DEFAULT_PRODUCTS = [
         "reviews_count": 412,
         "is_flash_deal": True,
         "is_hero_banner": True,
+        "sizes": [],
+        "available_colors": [],
         "images": [
             "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=800&q=80",
             "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80"
@@ -113,54 +168,7 @@ DEFAULT_PRODUCTS = [
         "description": "استمتع بإسبريسو غني وكابتشينو بكريمة مثالية في منزلك خلال 40 ثانية فقط بفضل نظام التسخين السريع.",
         "specs": {
             "الضغط": "15 بار",
-            "القدرة": "1300 واط",
-            "الخامة": "ستانلس ستيل مقاوم للصدأ",
-            "سعة الخزان": "1.1 لتر"
-        }
-    },
-    {
-        "id": "prod_5",
-        "name": "سماعة رأس لاسلكية Sony WH-1000XM5 بخاصية إلغاء الضوضاء النشط - أسود",
-        "brand": "Sony",
-        "category": "إلكترونيات",
-        "original_price": 18900,
-        "price": 15800,
-        "in_stock": True,
-        "rating": 4.8,
-        "reviews_count": 620,
-        "is_flash_deal": False,
-        "is_hero_banner": False,
-        "images": [
-            "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=800&q=80",
-            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80"
-        ],
-        "description": "تقنية إلغاء ضوضاء متقدمة مع 8 ميكروفونات وبطارية تدوم 30 ساعة متواصلة وشحن سريع.",
-        "specs": {
-            "البطارية": "30 ساعة تشغيل",
-            "الاتصال": "Bluetooth 5.2 متعدد الأجهزة",
-            "الوزن": "250 جرام"
-        }
-    },
-    {
-        "id": "prod_6",
-        "name": "عطر رجالي فاخر Bleu de Chanel Eau de Parfum 100ml - أصلي 100%",
-        "brand": "Chanel",
-        "category": "عطور وعناية",
-        "original_price": 9200,
-        "price": 7850,
-        "in_stock": True,
-        "rating": 4.9,
-        "reviews_count": 275,
-        "is_flash_deal": True,
-        "is_hero_banner": False,
-        "images": [
-            "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=800&q=80"
-        ],
-        "description": "عطر خشبي أروماتيك بثبات يدوم طوال اليوم.",
-        "specs": {
-            "الحجم": "100 مل",
-            "التركيز": "Eau de Parfum",
-            "الفئة": "رجالي"
+            "القدرة": "1300 واط"
         }
     }
 ]
@@ -195,6 +203,7 @@ def save_json(filepath, data):
 try:
     load_json(DATA_FILE, DEFAULT_PRODUCTS)
     load_json(ORDERS_FILE, [])
+    load_json(INSPECTIONS_FILE, [])
     load_json(SETTINGS_FILE, DEFAULT_SETTINGS)
     load_json(USERS_FILE, [])
 except Exception:
@@ -206,23 +215,23 @@ def send_gmail_verification_code(to_email: str, code: str):
     smtp_app_password = os.environ.get("YEXORA_GMAIL_APP_PASSWORD", "").strip()
 
     if not smtp_email or not smtp_app_password:
-        return False, "لم يتم ضبط YEXORA_GMAIL_USER أو YEXORA_GMAIL_APP_PASSWORD بعد (تم تفعيل وضع المعاينة المحلي)."
+        return False, "لم يتم ضبط YEXORA_GMAIL_USER أو YEXORA_GMAIL_APP_PASSWORD في إعدادات الخادم (تم عرض كود معاينة للتجربة)."
 
     msg = MIMEMultipart("alternative")
-    msg["Subject"] = "كود تأكيد حسابك في متجر YEXORA"
+    msg["Subject"] = "تأكيد ملكية حساب Gmail - متجر YEXORA"
     msg["From"] = smtp_email
     msg["To"] = to_email
 
-    text_body = f"مرحباً بك في متجر YEXORA\nكود تأكيد حسابك هو: {code}"
+    text_body = f"مرحباً بك في متجر YEXORA\nهل هذا حسابك؟ أدخل كود التأكيد التالي: {code}"
     html_body = f"""
     <div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px; background: #f8fafc;">
         <div style="max-width: 480px; margin: auto; background: #070d1f; color: #ffffff; padding: 24px; border-radius: 12px;">
             <h2 style="margin-top: 0; color: #f97316;">YEXORA ONLINE STORE</h2>
-            <p>تم طلب تسجيل الدخول / إنشاء حساب باستخدام بريدك الإلكتروني.</p>
+            <p>تم إرسال هذه الرسالة للتأكد من أن هذا حساب Gmail يخصك.</p>
             <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; background: #0d1736; padding: 14px; text-align: center; border-radius: 8px; color: #38bdf8;">
                 {code}
             </div>
-            <p style="font-size: 12px; color: #cbd5e1; margin-top: 16px;">أدخل هذا الكود في نافذة التحقق لإتمام الدخول.</p>
+            <p style="font-size: 12px; color: #cbd5e1; margin-top: 16px;">إذا لم تطلب الدخول فتجاهل الرسالة.</p>
         </div>
     </div>
     """
@@ -233,7 +242,7 @@ def send_gmail_verification_code(to_email: str, code: str):
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as server:
             server.login(smtp_email, smtp_app_password)
             server.sendmail(smtp_email, [to_email], msg.as_string())
-        return True, "تم إرسال كود التأكيد إلى بريدك الإلكتروني بنجاح."
+        return True, "تم إرسال رسالة التحقق إلى حساب Gmail الخاص بك. تأكد من أنه حسابك ثم أدخل الكود."
     except Exception as exc:
         return False, f"تعذر الإرسال عبر SMTP: {exc}"
 
@@ -298,9 +307,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <header class="yex-header text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
         <div class="max-w-[1500px] mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-3">
 
-            <!-- الشعار (12 ضغطة متتالية تفتح نافذة كلمة مرور الإدارة) -->
-            <div id="yexoraLogo" onclick="handleLogoClick()" title="YEXORA Online Store"
-                 class="flex items-center gap-2.5 cursor-pointer no-select px-2 py-1 rounded-lg hover:ring-1 hover:ring-sky-500 transition">
+            <!-- الشعار (LTR ثابت حتى لا ينعكس في RTL + 12 ضغطة لفتح الإدارة) -->
+            <div id="yexoraLogo" dir="ltr" onclick="handleLogoClick()" title="YEXORA Online Store"
+                 class="flex items-center gap-2.5 cursor-pointer no-select px-2 py-1 rounded-lg hover:ring-1 hover:ring-sky-500 transition shrink-0">
                 <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="bagBlue" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
@@ -320,7 +329,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <path d="M60 72V104" stroke="#070d1f" stroke-width="9" stroke-linecap="round"/>
                     <path d="M14 68C28 88 86 86 106 46" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
                 </svg>
-                <div class="leading-tight">
+                <div class="leading-tight text-left">
                     <div class="text-2xl font-black tracking-wider text-white flex items-center">
                         YEX<span class="text-orange-500">O</span>RA
                     </div>
@@ -336,12 +345,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <option value="إلكترونيات">إلكترونيات</option>
                     <option value="موبايلات">موبايلات</option>
                     <option value="أزياء وساعات">أزياء وساعات</option>
+                    <option value="عقارات">عقارات</option>
+                    <option value="سيارات">سيارات</option>
                     <option value="منزل ومطبخ">منزل ومطبخ</option>
                     <option value="عطور وعناية">عطور وعناية</option>
                     <option value="رياضة ولياقة">رياضة ولياقة</option>
                 </select>
                 <input type="text" id="searchInput" oninput="applyFilters()"
-                       placeholder="ابحث في YEXORA عن لابتوب، موبايل، ساعات، عطور..."
+                       placeholder="ابحث في YEXORA عن لابتوب، موبايل، ملابس، عقارات، سيارات..."
                        class="flex-1 px-4 py-2.5 text-slate-900 text-sm outline-none">
                 <button onclick="applyFilters()" class="btn-orange px-4 flex items-center justify-center text-base">
                     <i class="fa-solid fa-magnifying-glass"></i>
@@ -392,7 +403,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </button>
                 <button onclick="filterByCategory('إلكترونيات')" class="hover:text-sky-400">إلكترونيات ولابتوب</button>
                 <button onclick="filterByCategory('موبايلات')" class="hover:text-sky-400">موبايلات وتابلت</button>
-                <button onclick="filterByCategory('أزياء وساعات')" class="hover:text-sky-400">أزياء وساعات</button>
+                <button onclick="filterByCategory('أزياء وساعات')" class="hover:text-sky-400">أزياء وملابس</button>
+                <button onclick="filterByCategory('عقارات')" class="text-emerald-300 font-bold hover:text-white">
+                    <i class="fa-solid fa-building ml-1"></i> عقارات
+                </button>
+                <button onclick="filterByCategory('سيارات')" class="text-emerald-300 font-bold hover:text-white">
+                    <i class="fa-solid fa-car ml-1"></i> سيارات
+                </button>
                 <button onclick="filterByCategory('منزل ومطبخ')" class="hover:text-sky-400">المنزل والمطبخ</button>
                 <button onclick="filterByCategory('عطور وعناية')" class="hover:text-sky-400">عطور وعناية</button>
                 <button onclick="filterInStockOnly()" class="mr-auto text-emerald-400 font-semibold">
@@ -402,7 +419,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </nav>
     </header>
 
-    <!-- شاشة بنر علوية تفاعلية لمنتجات العروض القوية (تلقائية + سحب وإيماءات المستخدم) -->
+    <!-- شاشة بنر علوية تفاعلية لمنتجات العروض القوية -->
     <section class="bg-gradient-to-l from-[#070d1f] via-[#0d1f49] to-[#0369a1] text-white border-b border-sky-900/50">
         <div class="max-w-[1500px] mx-auto px-4 py-6">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -422,11 +439,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                  onpointerdown="onBannerPointerDown(event)"
                  onpointerup="onBannerPointerUp(event)"
                  class="relative overflow-hidden rounded-2xl bg-slate-950/65 border border-sky-400/25 shadow-2xl cursor-grab active:cursor-grabbing select-none">
-                <div id="heroBannerTrack" class="flex transition-transform duration-500 ease-out">
-                    <!-- يتم تعبئة شرائح البنر ديناميكياً -->
-                </div>
+                <div id="heroBannerTrack" class="flex transition-transform duration-500 ease-out"></div>
 
-                <!-- أزرار التنقل -->
                 <button type="button" onclick="prevBannerSlide()" title="السابق"
                         class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-orange-500 text-white items-center justify-center shadow-lg transition">
                     <i class="fa-solid fa-chevron-right"></i>
@@ -437,7 +451,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </button>
             </div>
 
-            <!-- مؤشرات الشرائح -->
             <div id="heroBannerDots" class="flex items-center justify-center gap-2 mt-3"></div>
         </div>
     </section>
@@ -474,6 +487,46 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
     </main>
 
+    <!-- نافذة طلب معاينة (للعقارات والسيارات) -->
+    <div id="inspectionModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl my-auto">
+            <div class="bg-[#070d1f] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-extrabold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-emerald-400"></i> طلب معاينة
+                </h3>
+                <button onclick="closeModal('inspectionModal')" class="text-slate-300 hover:text-orange-400 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="inspectionModalBody" class="p-5 space-y-3">
+                <input type="hidden" id="inspItemId">
+                <div class="bg-slate-50 border rounded-xl p-3">
+                    <div class="text-[11px] text-slate-500 font-bold">العنصر المطلوب معاينته:</div>
+                    <div id="inspItemName" class="font-black text-sm text-slate-900"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الاسم بالكامل *</label>
+                    <input type="text" id="inspName" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف *</label>
+                    <input type="tel" id="inspPhone" placeholder="01xxxxxxxxx" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الموعد المناسب للمعاينة *</label>
+                    <input type="datetime-local" id="inspDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات إضافية</label>
+                    <textarea id="inspNotes" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                </div>
+                <button onclick="submitInspectionRequest()" class="btn-blue w-full py-2.5 rounded-xl font-black text-sm">
+                    إرسال طلب المعاينة
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- نافذة تتبع طلبك -->
     <div id="trackModal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto">
@@ -496,12 +549,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
     </div>
 
-    <!-- نافذة تسجيل الدخول بحساب جوجل + كلمة مرور للمتجر + كود تأكيد -->
+    <!-- نافذة تسجيل الدخول الإجباري لحساب جوجل + تأكيد الملكية برسالة -->
     <div id="authModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
             <div class="bg-[#070d1f] text-white px-5 py-3.5 flex items-center justify-between">
                 <h3 class="font-extrabold text-sm flex items-center gap-2">
-                    <i class="fa-brands fa-google text-orange-400"></i> تسجيل الدخول إلى YEXORA
+                    <i class="fa-brands fa-google text-orange-400"></i> تسجيل الدخول بحساب جوجل (Gmail)
                 </h3>
                 <button onclick="closeModal('authModal')" class="text-slate-300 hover:text-orange-400 text-xl">
                     <i class="fa-solid fa-xmark"></i>
@@ -509,8 +562,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             </div>
             <div id="authModalBody" class="p-5 space-y-4">
                 <div id="authStepCredentials" class="space-y-3">
+                    <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 p-2.5 rounded-lg font-bold">
+                        الدخول متاح بحساب جوجل فقط، وسيتم إرسال رسالة تحقق للتأكد من أنه حسابك.
+                    </p>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">حساب جوجل (Gmail) *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">حساب جوجل (@gmail.com) *</label>
                         <input type="email" id="authGoogleEmail" placeholder="name@gmail.com"
                                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-sky-500">
                     </div>
@@ -520,26 +576,30 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-sky-500">
                     </div>
                     <button onclick="requestEmailVerificationCode()" class="btn-orange w-full py-2.5 rounded-lg font-extrabold text-sm">
-                        إرسال كود التأكيد إلى Gmail
+                        إرسال رسالة التأكيد إلى Gmail
                     </button>
                 </div>
 
                 <div id="authStepCode" class="hidden space-y-3">
                     <p id="authCodeNotice" class="text-xs bg-sky-50 text-sky-900 border border-sky-200 p-3 rounded-lg font-bold"></p>
+                    <label class="flex items-start gap-2 text-xs font-bold text-slate-700 bg-slate-50 p-2.5 rounded-lg border cursor-pointer">
+                        <input type="checkbox" id="authConfirmOwnership" class="mt-0.5 accent-orange-500">
+                        <span>أؤكد أن هذا حساب Gmail يخصني وقد راجعت رسالة التحقق المرسلة إليه.</span>
+                    </label>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">أدخل كود التأكيد (6 أرقام) *</label>
                         <input type="text" id="authVerificationInput" maxlength="6" placeholder="123456"
                                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-center font-mono text-lg tracking-widest outline-none focus:border-orange-500">
                     </div>
                     <button onclick="verifyEmailCodeAndLogin()" class="btn-blue w-full py-2.5 rounded-lg font-extrabold text-sm">
-                        تأكيد الكود وتسجيل الدخول
+                        تأكيد أنه حسابي وتسجيل الدخول
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- نافذة كلمة مرور الإدارة (تظهر بعد 12 ضغطة على اللوجو) -->
+    <!-- نافذة كلمة مرور الإدارة -->
     <div id="adminPassModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 text-white rounded-2xl max-w-sm w-full border border-orange-500/50 overflow-hidden shadow-2xl">
             <div class="bg-[#070d1f] px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
@@ -562,7 +622,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
     </div>
 
-    <!-- لوحة تحكم الإدارة الكاملة -->
+    <!-- لوحة تحكم الإدارة -->
     <div id="adminModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-2 sm:p-5 overflow-y-auto">
         <div class="bg-slate-900 text-white rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl border border-sky-500/40 my-auto">
             <div class="bg-[#070d1f] px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
@@ -571,16 +631,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <h2 class="text-lg sm:text-xl font-black text-sky-400">لوحة تحكم إدارة متجر YEXORA</h2>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="switchAdminTab('products')" id="tabBtnProducts"
-                            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white">
+                    <button onclick="switchAdminTab('products')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white">
                         الأصناف والخصومات
                     </button>
-                    <button onclick="switchAdminTab('orders')" id="tabBtnOrders"
-                            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <button onclick="switchAdminTab('orders')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
                         طلبات العملاء (<span id="adminOrdersCount">0</span>)
                     </button>
-                    <button onclick="switchAdminTab('security')" id="tabBtnSecurity"
-                            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-amber-300 hover:bg-slate-700">
+                    <button onclick="switchAdminTab('inspections')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700">
+                        طلبات المعاينة (<span id="adminInspectionsCount">0</span>)
+                    </button>
+                    <button onclick="switchAdminTab('security')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-amber-300 hover:bg-slate-700">
                         تغيير كلمة المرور
                     </button>
                     <button onclick="closeModal('adminModal')" class="mr-2 text-slate-400 hover:text-orange-500 text-2xl">
@@ -590,7 +650,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             </div>
 
             <div class="p-5 sm:p-6 max-h-[84vh] overflow-y-auto">
-                <!-- تبويب الأصناف والخصومات والبنر -->
                 <div id="adminTabProducts" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-5 bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-3">
                         <h3 id="adminFormTitle" class="text-base font-extrabold text-orange-400 border-b border-slate-700 pb-2">
@@ -608,23 +667,55 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-300 mb-1">القسم</label>
-                                <select id="admCategory" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                                <select id="admCategory" onchange="toggleAdminCategoryFields()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
                                     <option value="إلكترونيات">إلكترونيات</option>
                                     <option value="موبايلات">موبايلات</option>
                                     <option value="أزياء وساعات">أزياء وساعات</option>
+                                    <option value="عقارات">عقارات</option>
+                                    <option value="سيارات">سيارات</option>
                                     <option value="منزل ومطبخ">منزل ومطبخ</option>
                                     <option value="عطور وعناية">عطور وعناية</option>
                                     <option value="رياضة ولياقة">رياضة ولياقة</option>
                                 </select>
                             </div>
                         </div>
+
+                        <!-- ألوان الموبايلات المتاحة عند التكويد -->
+                        <div id="admMobileColorsBox" class="hidden bg-slate-900 p-3 rounded-lg border border-sky-500/40 space-y-2">
+                            <label class="block text-xs font-extrabold text-sky-400">تحديد لون الموبايل المتوفر:</label>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أسود"> أسود</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أبيض"> أبيض</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="تيتانيوم طبيعي"> تيتانيوم طبيعي</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أزرق"> أزرق</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="فضي"> فضي</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="ذهبي"> ذهبي</label>
+                            </div>
+                            <input type="text" id="admCustomMobileColor" placeholder="لون إضافي (اختياري) مثل: أخضر تيتانيوم"
+                                   class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none">
+                        </div>
+
+                        <!-- مقاسات الملابس المتاحة -->
+                        <div id="admClothingSizesBox" class="hidden bg-slate-900 p-3 rounded-lg border border-amber-500/40 space-y-2">
+                            <label class="block text-xs font-extrabold text-amber-400">المقاسات المتاحة للملابس:</label>
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="S" checked> سمول (S)</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="M" checked> مديوم (M)</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="L" checked> لارج (L)</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="XL" checked> XL</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="2XL" checked> 2XL</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="3XL" checked> 3XL</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="4XL" checked> 4XL</label>
+                            </div>
+                        </div>
+
                         <div class="grid grid-cols-2 gap-3 bg-slate-900 p-3 rounded-lg border border-orange-500/30">
                             <div>
-                                <label class="block text-[11px] text-slate-400 mb-1">السعر الأصلي (يُشطب عند الخصم)</label>
+                                <label class="block text-[11px] text-slate-400 mb-1">السعر الأصلي</label>
                                 <input type="number" id="admOriginalPrice" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
                             </div>
                             <div>
-                                <label class="block text-[11px] text-emerald-400 font-bold mb-1">السعر بعد الخصم / الحالي *</label>
+                                <label class="block text-[11px] text-emerald-400 font-bold mb-1">السعر الحالي *</label>
                                 <input type="number" id="admPrice" class="w-full bg-slate-800 border border-emerald-500/50 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
                             </div>
                         </div>
@@ -673,13 +764,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     </div>
                 </div>
 
-                <!-- تبويب طلبات العملاء (قيد المراجعة -> إتمام الطلب -> تم التحضير -> استلام المندوب / في التوصيل اليوم) -->
                 <div id="adminTabOrders" class="hidden space-y-4">
                     <h3 class="text-base font-extrabold text-orange-400">إدارة طلبات العملاء وحالات التوصيل</h3>
                     <div id="adminOrdersList" class="space-y-3"></div>
                 </div>
 
-                <!-- تبويب تغيير كلمة مرور الإدارة -->
+                <div id="adminTabInspections" class="hidden space-y-4">
+                    <h3 class="text-base font-extrabold text-emerald-400">طلبات معاينة العقارات والسيارات</h3>
+                    <div id="adminInspectionsList" class="space-y-3"></div>
+                </div>
+
                 <div id="adminTabSecurity" class="hidden max-w-md bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
                     <h3 class="text-base font-extrabold text-amber-400">تغيير كلمة مرور لوحة الإدارة</h3>
                     <div>
@@ -709,7 +803,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
     </div>
 
-    <!-- نافذة عربة التسوق وإتمام الشراء (المحافظة إجبارية + المدينة إجبارية + التفاصيل إجبارية) -->
+    <!-- نافذة عربة التسوق وإتمام الشراء -->
     <div id="cartModal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-auto">
             <div class="bg-[#070d1f] text-white px-5 py-3.5 flex items-center justify-between">
@@ -738,12 +832,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     <footer class="bg-[#070d1f] text-slate-300 mt-12 border-t border-slate-800">
         <div class="max-w-[1500px] mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div class="text-lg font-black text-white">YEX<span class="text-orange-500">O</span>RA <span class="text-xs font-normal text-slate-400">ONLINE STORE</span></div>
+            <div dir="ltr" class="text-lg font-black text-white">YEX<span class="text-orange-500">O</span>RA <span class="text-xs font-normal text-slate-400">ONLINE STORE</span></div>
             <div class="text-slate-400">© 2026 YEXORA Online Store. جميع الحقوق محفوظة.</div>
         </div>
     </footer>
 
     <script>
+        const PAYMENT_PHONE = "01098132500";
+        const SIZE_LABELS = {
+            "S": "سمول (S)",
+            "M": "مديوم (M)",
+            "L": "لارج (L)",
+            "XL": "إكس لارج (XL)",
+            "2XL": "2XL",
+            "3XL": "3XL",
+            "4XL": "4XL"
+        };
         const EGYPT_GOVERNORATES = [
             "القاهرة", "الجيزة", "الإسكندرية", "الدقهلية", "البحر الأحمر", "البحيرة",
             "الفيوم", "الغربية", "الإسماعيلية", "المنوفية", "المنيا", "القليوبية",
@@ -761,7 +865,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         let onlyInStock = false;
         let adminTempImages = [];
 
-        // حالة السلايدر البنر العلوي
         let bannerItems = [];
         let bannerIndex = 0;
         let bannerTimer = null;
@@ -769,6 +872,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         let logoClickCount = 0;
         let logoClickTimer = null;
+
+        function isInspectionCategory(category) {
+            return category === "عقارات" || category === "سيارات";
+        }
+
+        function isClothingCategory(category) {
+            return category === "أزياء وساعات";
+        }
+
+        function isMobileCategory(category) {
+            return category === "موبايلات";
+        }
 
         function handleLogoClick() {
             logoClickCount++;
@@ -848,7 +963,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function updateAuthButtonUI() {
             const label = document.getElementById('authNavLabel');
-            if (currentUser && currentUser.email) {
+            if (currentUser && currentUser.email && currentUser.verified) {
                 label.innerText = currentUser.email.split('@')[0];
             } else {
                 label.innerText = 'دخول بحساب جوجل';
@@ -864,11 +979,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             openModal('authModal');
         }
 
+        function requireVerifiedGoogleLogin(actionText = 'إتمام الطلب') {
+            if (!currentUser || !currentUser.email || !currentUser.verified) {
+                alert(`يجب تسجيل الدخول وتأكيد حساب جوجل (Gmail) أولاً قبل ${actionText}.`);
+                openAuthModal();
+                return false;
+            }
+            return true;
+        }
+
         async function requestEmailVerificationCode() {
-            const email = document.getElementById('authGoogleEmail').value.trim();
+            const email = document.getElementById('authGoogleEmail').value.trim().toLowerCase();
             const storePassword = document.getElementById('authStorePassword').value.trim();
-            if (!email || !email.includes('@')) {
-                alert('يرجى إدخال بريد إلكتروني صحيح (مثل حساب جوجل).');
+            if (!email.endsWith('@gmail.com')) {
+                alert('يرجى إدخال حساب جوجل صحيح ينتهي بـ @gmail.com.');
                 return;
             }
             if (!storePassword) {
@@ -884,17 +1008,23 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (data.status === 'success') {
                 document.getElementById('authStepCredentials').classList.add('hidden');
                 document.getElementById('authStepCode').classList.remove('hidden');
+                document.getElementById('authConfirmOwnership').checked = false;
                 let notice = data.message;
                 if (data.preview_code) notice += ` | كود التجربة: ${data.preview_code}`;
                 document.getElementById('authCodeNotice').innerText = notice;
             } else {
-                alert(data.message || 'حدث خطأ أثناء إرسال الكود.');
+                alert(data.message || 'حدث خطأ أثناء إرسال الرسالة.');
             }
         }
 
         async function verifyEmailCodeAndLogin() {
-            const email = document.getElementById('authGoogleEmail').value.trim();
+            const email = document.getElementById('authGoogleEmail').value.trim().toLowerCase();
             const code = document.getElementById('authVerificationInput').value.trim();
+            const confirmed = document.getElementById('authConfirmOwnership').checked;
+            if (!confirmed) {
+                alert('يرجى تأكيد أن هذا الحساب يخصك بعد مراجعة رسالة التحقق.');
+                return;
+            }
             const res = await fetch('/api/auth/verify-code', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -902,11 +1032,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             });
             const data = await res.json();
             if (data.status === 'success') {
-                currentUser = { email };
+                currentUser = { email, verified: true };
                 localStorage.setItem('yexora_user', JSON.stringify(currentUser));
                 updateAuthButtonUI();
                 closeModal('authModal');
-                showToast('تم تسجيل الدخول وتأكيد حسابك بنجاح');
+                showToast('تم تأكيد حساب Gmail وتسجيل الدخول بنجاح');
             } else {
                 alert(data.message || 'كود التأكيد غير صحيح.');
             }
@@ -921,7 +1051,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             updateAuthButtonUI();
         }
 
-        // بناء البنر العلوي التفاعلي لمنتجات العروض القوية
         function renderHeroBanner() {
             const featured = products.filter(p => p.is_hero_banner || calcDiscountPercent(p.original_price, p.price) >= 15);
             bannerItems = featured.length ? featured : products.slice(0, 3);
@@ -934,11 +1063,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             track.innerHTML = bannerItems.map(p => {
                 const disc = calcDiscountPercent(p.original_price, p.price);
                 const img = (p.images && p.images[0]) || 'https://via.placeholder.com/400';
+                const inspection = isInspectionCategory(p.category);
                 return `
                 <div class="w-full shrink-0 grid grid-cols-1 md:grid-cols-12 items-center gap-6 p-6 sm:p-8">
                     <div class="md:col-span-7 space-y-3">
                         <div class="flex items-center gap-2">
-                            <span class="bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full">عرض قوي</span>
+                            <span class="bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full">${inspection ? p.category : 'عرض قوي'}</span>
                             ${disc > 0 ? `<span class="bg-sky-500 text-white text-xs font-black px-2.5 py-1 rounded-full">خصم ${disc}%</span>` : ''}
                         </div>
                         <h2 class="text-xl sm:text-3xl font-black leading-snug line-clamp-2">${p.name}</h2>
@@ -949,16 +1079,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                         <div class="flex flex-wrap gap-3 pt-2">
                             <button type="button" onclick="openProductDetails('${p.id}')" class="btn-orange px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black shadow-lg">
-                                تفاصيل المنتج والشراء
+                                تفاصيل ${inspection ? 'العرض' : 'المنتج'}
                             </button>
-                            <button type="button" onclick="addToCart('${p.id}', 1)" class="bg-white/15 hover:bg-white/25 border border-white/30 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold">
-                                أضف للعربة فوراً
-                            </button>
+                            ${inspection
+                                ? `<button type="button" onclick="openInspectionModal('${p.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black">طلب معاينة</button>`
+                                : `<button type="button" onclick="addToCart('${p.id}', 1)" class="bg-white/15 hover:bg-white/25 border border-white/30 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold">أضف للعربة فوراً</button>`
+                            }
                         </div>
                     </div>
                     <div class="md:col-span-5 flex items-center justify-center">
-                        <div class="bg-white/95 rounded-2xl p-4 w-full max-w-xs h-52 flex items-center justify-center shadow-xl">
-                            <img src="${img}" alt="${p.name}" class="max-h-full max-w-full object-contain pointer-events-none">
+                        <div class="bg-white rounded-2xl overflow-hidden w-full max-w-xs h-56 shadow-xl">
+                            <img src="${img}" alt="${p.name}" class="w-full h-full object-cover pointer-events-none">
                         </div>
                     </div>
                 </div>`;
@@ -1088,6 +1219,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const discount = calcDiscountPercent(p.original_price, p.price);
                 const isFav = wishlist.includes(p.id);
                 const mainImg = (p.images && p.images.length > 0) ? p.images[0] : 'https://via.placeholder.com/400';
+                const inspection = isInspectionCategory(p.category);
+                const sizes = (p.sizes && p.sizes.length) ? p.sizes : (isClothingCategory(p.category) ? ["S", "M", "L", "XL", "2XL", "3XL", "4XL"] : []);
+                const colors = (p.available_colors && p.available_colors.length) ? p.available_colors : (isMobileCategory(p.category) ? ["أسود", "أبيض"] : []);
+
+                const sizeSelectHtml = sizes.length ? `
+                    <select id="size_${p.id}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-slate-50 outline-none">
+                        ${sizes.map(s => `<option value="${s}">${SIZE_LABELS[s] || s}</option>`).join('')}
+                    </select>` : '';
+
+                const colorSelectHtml = colors.length ? `
+                    <select id="color_${p.id}" class="w-full border border-sky-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-sky-50 text-sky-900 outline-none">
+                        ${colors.map(c => `<option value="${c}">اللون المتوفر: ${c}</option>`).join('')}
+                    </select>` : '';
 
                 return `
                 <div class="product-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between relative">
@@ -1098,8 +1242,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <button onclick="toggleWishlist('${p.id}')" class="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-white shadow flex items-center justify-center">
                         <i class="fa-${isFav ? 'solid text-red-500' : 'regular text-slate-500'} fa-heart text-lg"></i>
                     </button>
-                    <div onclick="openProductDetails('${p.id}')" class="cursor-pointer bg-slate-50 h-56 p-4 flex items-center justify-center">
-                        <img src="${mainImg}" alt="${p.name}" class="max-h-full max-w-full object-contain">
+                    <div onclick="openProductDetails('${p.id}')" class="cursor-pointer bg-slate-100 h-56 w-full overflow-hidden">
+                        <img src="${mainImg}" alt="${p.name}" class="w-full h-full object-cover">
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                         <div>
@@ -1109,25 +1253,32 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             </div>
                             <h3 onclick="openProductDetails('${p.id}')" class="font-bold text-sm text-slate-900 line-clamp-2 cursor-pointer hover:text-sky-700">${p.name}</h3>
                         </div>
-                        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                        <div class="space-y-2 pt-2 border-t border-slate-100">
                             <div class="flex items-baseline gap-2 flex-wrap">
                                 <span class="text-xl font-black text-slate-900">${formatPrice(p.price)} <span class="text-xs">ج.م</span></span>
                                 ${discount > 0 ? `<span class="text-xs text-slate-400 line-through font-bold">${formatPrice(p.original_price)} ج.م</span>` : ''}
                             </div>
+                            ${sizeSelectHtml}
+                            ${colorSelectHtml}
                             <div class="text-xs font-extrabold ${p.in_stock ? 'text-emerald-600' : 'text-red-600'}">
-                                ${p.in_stock ? 'متوفر في المخزون' : 'غير متوفر حالياً'}
+                                ${p.in_stock ? 'متوفر' : 'غير متوفر حالياً'}
                             </div>
-                            <div class="flex items-center gap-2">
-                                <div class="flex items-center border border-slate-300 rounded-lg bg-slate-50">
-                                    <button type="button" onclick="changeCardQty('${p.id}', -1)" class="px-2.5 py-1.5 font-black">-</button>
-                                    <input type="text" id="qty_${p.id}" value="1" readonly class="w-8 text-center text-xs font-black bg-transparent">
-                                    <button type="button" onclick="changeCardQty('${p.id}', 1)" class="px-2.5 py-1.5 font-black">+</button>
-                                </div>
-                                <button onclick="addToCart('${p.id}')" ${!p.in_stock ? 'disabled' : ''}
-                                        class="flex-1 py-2 px-3 rounded-lg text-xs font-extrabold ${p.in_stock ? 'btn-orange' : 'bg-slate-200 text-slate-400'}">
-                                    أضف للعربة
-                                </button>
-                            </div>
+                            ${inspection
+                                ? `<button onclick="openInspectionModal('${p.id}')" class="btn-blue w-full py-2 px-3 rounded-lg text-xs font-black">
+                                    <i class="fa-solid fa-calendar-check ml-1"></i> طلب معاينة
+                                   </button>`
+                                : `<div class="flex items-center gap-2">
+                                    <div class="flex items-center border border-slate-300 rounded-lg bg-slate-50">
+                                        <button type="button" onclick="changeCardQty('${p.id}', -1)" class="px-2.5 py-1.5 font-black">-</button>
+                                        <input type="text" id="qty_${p.id}" value="1" readonly class="w-8 text-center text-xs font-black bg-transparent">
+                                        <button type="button" onclick="changeCardQty('${p.id}', 1)" class="px-2.5 py-1.5 font-black">+</button>
+                                    </div>
+                                    <button onclick="addToCart('${p.id}')" ${!p.in_stock ? 'disabled' : ''}
+                                            class="flex-1 py-2 px-3 rounded-lg text-xs font-extrabold ${p.in_stock ? 'btn-orange' : 'bg-slate-200 text-slate-400'}">
+                                        أضف للعربة
+                                    </button>
+                                   </div>`
+                            }
                         </div>
                     </div>
                 </div>`;
@@ -1146,6 +1297,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (!p) return;
             const discount = calcDiscountPercent(p.original_price, p.price);
             const imgs = (p.images && p.images.length) ? p.images : ['https://via.placeholder.com/500'];
+            const inspection = isInspectionCategory(p.category);
             const specsHtml = p.specs && Object.keys(p.specs).length > 0
                 ? `<div class="mt-3">
                     <h4 class="font-extrabold text-xs text-slate-800 mb-1.5">المواصفات الفنية:</h4>
@@ -1163,11 +1315,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             document.getElementById('productModalBody').innerHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
                     <div class="md:col-span-5 space-y-3">
-                        <div class="bg-slate-50 border rounded-2xl h-72 p-4 flex items-center justify-center">
-                            <img id="modalMainImage" src="${imgs[0]}" class="max-h-full max-w-full object-contain">
+                        <div class="bg-slate-100 border rounded-2xl h-72 w-full overflow-hidden">
+                            <img id="modalMainImage" src="${imgs[0]}" class="w-full h-full object-cover">
                         </div>
                         <div class="flex gap-2 overflow-x-auto">
-                            ${imgs.map(img => `<img src="${img}" onclick="document.getElementById('modalMainImage').src='${img}'" class="w-16 h-16 object-contain bg-slate-50 border rounded-lg p-1 cursor-pointer">`).join('')}
+                            ${imgs.map(img => `<img src="${img}" onclick="document.getElementById('modalMainImage').src='${img}'" class="w-16 h-16 object-cover bg-slate-50 border rounded-lg cursor-pointer">`).join('')}
                         </div>
                     </div>
                     <div class="md:col-span-7 space-y-3">
@@ -1175,25 +1327,82 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <div class="bg-slate-50 p-4 rounded-xl border space-y-1">
                             ${discount > 0 ? `<div class="text-sm text-slate-400 line-through font-bold">السعر الأصلي: ${formatPrice(p.original_price)} ج.م</div>` : ''}
                             <div class="text-2xl font-black text-slate-900">${formatPrice(p.price)} ج.م</div>
-                            <div class="text-xs font-extrabold ${p.in_stock ? 'text-emerald-600' : 'text-red-600'}">${p.in_stock ? 'متوفر في المخزون' : 'غير متوفر حالياً'}</div>
+                            <div class="text-xs font-extrabold ${p.in_stock ? 'text-emerald-600' : 'text-red-600'}">${p.in_stock ? 'متوفر' : 'غير متوفر حالياً'}</div>
                         </div>
                         <p class="text-sm text-slate-700">${p.description || ''}</p>
                         ${specsHtml}
-                        <button onclick="addToCart('${p.id}', 1); closeModal('productModal')" ${!p.in_stock ? 'disabled' : ''} class="btn-orange px-6 py-3 rounded-xl font-extrabold text-sm">
-                            إضافة إلى عربة التسوق
-                        </button>
+                        ${inspection
+                            ? `<button onclick="closeModal('productModal'); openInspectionModal('${p.id}')" class="btn-blue px-6 py-3 rounded-xl font-extrabold text-sm">طلب معاينة</button>`
+                            : `<button onclick="addToCart('${p.id}', 1); closeModal('productModal')" ${!p.in_stock ? 'disabled' : ''} class="btn-orange px-6 py-3 rounded-xl font-extrabold text-sm">إضافة إلى عربة التسوق</button>`
+                        }
                     </div>
                 </div>`;
             openModal('productModal');
         }
 
+        function openInspectionModal(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('inspItemId').value = p.id;
+            document.getElementById('inspItemName').innerText = `${p.category} - ${p.name}`;
+            openModal('inspectionModal');
+        }
+
+        async function submitInspectionRequest() {
+            if (!requireVerifiedGoogleLogin('إرسال طلب المعاينة')) return;
+            const itemId = document.getElementById('inspItemId').value;
+            const item = products.find(x => x.id === itemId);
+            const name = document.getElementById('inspName').value.trim();
+            const phone = document.getElementById('inspPhone').value.trim();
+            const dateVal = document.getElementById('inspDate').value;
+            const notes = document.getElementById('inspNotes').value.trim();
+
+            if (!name || !phone || !dateVal) {
+                alert('يرجى إدخال الاسم ورقم الهاتف وتاريخ المعاينة.');
+                return;
+            }
+
+            const res = await fetch('/api/inspections', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    item_id: itemId,
+                    item_name: item ? item.name : '',
+                    category: item ? item.category : '',
+                    customer_name: name,
+                    phone,
+                    appointment_date: dateVal,
+                    notes,
+                    user_email: currentUser.email
+                })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                closeModal('inspectionModal');
+                showToast(`تم تسجيل طلب المعاينة رقم ${data.inspection.inspection_id}`);
+            }
+        }
+
         function addToCart(id, customQty = null) {
             const p = products.find(item => item.id === id);
-            if (!p || !p.in_stock) return;
+            if (!p || !p.in_stock || isInspectionCategory(p.category)) return;
             const qty = customQty || parseInt(document.getElementById(`qty_${id}`)?.value || 1);
-            const existing = cart.find(c => c.id === id);
+            const size = document.getElementById(`size_${id}`)?.value || '';
+            const color = document.getElementById(`color_${id}`)?.value || '';
+            const key = `${p.id}_${size}_${color}`;
+
+            const existing = cart.find(c => c.key === key);
             if (existing) existing.qty += qty;
-            else cart.push({ id: p.id, name: p.name, price: p.price, image: p.images[0], qty });
+            else cart.push({
+                key,
+                id: p.id,
+                name: p.name,
+                price: p.price,
+                image: p.images[0],
+                qty,
+                size,
+                color
+            });
             localStorage.setItem('yexora_cart', JSON.stringify(cart));
             updateBadges();
             showToast('تمت الإضافة إلى العربة');
@@ -1212,6 +1421,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             document.getElementById('wishlistBadge').innerText = wishlist.length;
         }
 
+        function togglePaymentDetailsBox() {
+            const method = document.getElementById('chkPaymentMethod').value;
+            const box = document.getElementById('paymentTransferBox');
+            const label = document.getElementById('paymentTransferTitle');
+            if (method === 'wallet') {
+                box.classList.remove('hidden');
+                label.innerText = `تحويل محفظة إلكترونية إلى رقم: ${PAYMENT_PHONE}`;
+            } else if (method === 'instapay') {
+                box.classList.remove('hidden');
+                label.innerText = `تحويل إنستا باي (InstaPay) إلى رقم: ${PAYMENT_PHONE}`;
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
         function openCartModal() {
             const body = document.getElementById('cartModalBody');
             if (cart.length === 0) {
@@ -1227,9 +1451,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <div class="lg:col-span-7 space-y-3">
                         ${cart.map((item, idx) => `
                             <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border">
-                                <img src="${item.image}" class="w-14 h-14 object-contain bg-white rounded p-1 border">
+                                <img src="${item.image}" class="w-16 h-16 object-cover bg-white rounded border">
                                 <div class="flex-1">
                                     <div class="font-bold text-sm">${item.name}</div>
+                                    <div class="text-[11px] text-slate-600 font-bold">
+                                        ${item.size ? `المقاس: ${SIZE_LABELS[item.size] || item.size}` : ''}
+                                        ${item.color ? ` | اللون: ${item.color}` : ''}
+                                    </div>
                                     <div class="text-xs font-black text-sky-700">${formatPrice(item.price)} ج.م × ${item.qty}</div>
                                 </div>
                                 <button onclick="cart.splice(${idx},1); localStorage.setItem('yexora_cart', JSON.stringify(cart)); updateBadges(); openCartModal();" class="text-red-600 text-xs font-bold">حذف</button>
@@ -1240,31 +1468,43 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                     </div>
 
-                    <!-- بيانات التوصيل: المحافظة إجبارية بالاختيار + المدينة إجبارية + التفاصيل إجبارية -->
                     <div class="lg:col-span-5 bg-slate-50 p-4 rounded-xl border space-y-3">
-                        <h3 class="font-extrabold text-sm text-slate-900">بيانات التوصيل وإتمام الطلب</h3>
+                        <h3 class="font-extrabold text-sm text-slate-900">بيانات التوصيل وطريقة الدفع</h3>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">الاسم بالكامل *</label>
-                            <input type="text" id="chkName" placeholder="الاسم الثلاثي" class="w-full bg-white border rounded-lg px-3 py-2 text-sm outline-none focus:border-sky-500">
+                            <input type="text" id="chkName" class="w-full bg-white border rounded-lg px-3 py-2 text-sm outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف *</label>
-                            <input type="tel" id="chkPhone" placeholder="01xxxxxxxxx" class="w-full bg-white border rounded-lg px-3 py-2 text-sm outline-none focus:border-sky-500">
+                            <input type="tel" id="chkPhone" placeholder="01xxxxxxxxx" class="w-full bg-white border rounded-lg px-3 py-2 text-sm outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">المحافظة (إجباري) *</label>
-                            <select id="chkGovernorate" class="w-full bg-white border rounded-lg px-3 py-2 text-sm font-bold outline-none focus:border-sky-500">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المحافظة *</label>
+                            <select id="chkGovernorate" class="w-full bg-white border rounded-lg px-3 py-2 text-sm font-bold outline-none">
                                 <option value="">-- اختر المحافظة --</option>
                                 ${govOptions}
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المدينة / المنطقة (إجباري) *</label>
-                            <input type="text" id="chkCity" placeholder="مثال: 6 أكتوبر / مدينة نصر / سموحة" class="w-full bg-white border rounded-lg px-3 py-2 text-sm outline-none focus:border-sky-500">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المدينة / المنطقة *</label>
+                            <input type="text" id="chkCity" class="w-full bg-white border rounded-lg px-3 py-2 text-sm outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">العنوان بالتفصيل (إجباري) *</label>
-                            <textarea id="chkDetails" rows="2" placeholder="اسم الشارع، رقم العمارة، الدور، رقم الشقة، علامة مميزة" class="w-full bg-white border rounded-lg px-3 py-2 text-sm outline-none focus:border-sky-500"></textarea>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">العنوان بالتفصيل *</label>
+                            <textarea id="chkDetails" rows="2" class="w-full bg-white border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">طريقة الدفع *</label>
+                            <select id="chkPaymentMethod" onchange="togglePaymentDetailsBox()" class="w-full bg-white border rounded-lg px-3 py-2 text-sm font-bold outline-none">
+                                <option value="cash">كاش عند الاستلام</option>
+                                <option value="wallet">محفظة إلكترونية (01098132500)</option>
+                                <option value="instapay">إنستا باي InstaPay (01098132500)</option>
+                            </select>
+                        </div>
+                        <div id="paymentTransferBox" class="hidden bg-amber-50 border border-amber-300 rounded-lg p-3 space-y-2">
+                            <div id="paymentTransferTitle" class="text-xs font-black text-amber-900"></div>
+                            <input type="text" id="chkPaymentRef" placeholder="رقم المرجع أو رقم المحفظة المحول منها"
+                                   class="w-full bg-white border rounded-lg px-3 py-1.5 text-xs outline-none">
                         </div>
                         <button onclick="submitOrder(${total})" class="btn-orange w-full py-2.5 rounded-xl font-black text-sm">
                             تأكيد الطلب (${formatPrice(total)} ج.م)
@@ -1275,14 +1515,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function submitOrder(total) {
+            if (!requireVerifiedGoogleLogin('إتمام الطلب')) return;
+
             const name = document.getElementById('chkName').value.trim();
             const phone = document.getElementById('chkPhone').value.trim();
             const governorate = document.getElementById('chkGovernorate').value.trim();
             const city = document.getElementById('chkCity').value.trim();
             const details = document.getElementById('chkDetails').value.trim();
+            const paymentMethod = document.getElementById('chkPaymentMethod').value;
+            const paymentRef = (document.getElementById('chkPaymentRef')?.value || '').trim();
 
             if (!name || !phone || !governorate || !city || !details) {
                 alert('يرجى إدخال الاسم ورقم الهاتف واختيار المحافظة وإدخال المدينة وتفاصيل العنوان بالكامل.');
+                return;
+            }
+            if ((paymentMethod === 'wallet' || paymentMethod === 'instapay') && !paymentRef) {
+                alert(`يرجى إدخال مرجع التحويل إلى الرقم ${PAYMENT_PHONE}.`);
                 return;
             }
 
@@ -1297,6 +1545,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     city,
                     address_details: details,
                     address: fullAddress,
+                    payment_method: paymentMethod,
+                    payment_phone: paymentMethod === 'cash' ? '' : PAYMENT_PHONE,
+                    payment_ref: paymentRef,
+                    user_email: currentUser.email,
                     items: cart,
                     total
                 })
@@ -1315,20 +1567,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                         <h3 class="text-xl font-black text-slate-900">تم تسجيل طلبك وحالته الآن: قيد المراجعة</h3>
                         <p class="text-sm text-slate-600">رقم الطلب: <strong class="text-orange-600 font-mono">${data.order.order_id}</strong></p>
-                        <p class="text-xs text-slate-500">العنوان: ${fullAddress}</p>
-                        <div class="flex justify-center gap-3 pt-2">
-                            <button onclick="closeModal('cartModal'); openTrackModal('${data.order.order_id}');" class="btn-blue px-5 py-2 rounded-xl text-xs font-bold">
-                                تتبع طلبك الآن
-                            </button>
-                            <button onclick="closeModal('cartModal')" class="bg-slate-200 px-5 py-2 rounded-xl text-xs font-bold">
-                                متابعة التسوق
-                            </button>
-                        </div>
+                        <button onclick="closeModal('cartModal')" class="bg-slate-200 px-5 py-2 rounded-xl text-xs font-bold">متابعة التسوق</button>
                     </div>`;
             }
         }
 
-        // نافذة تتبع طلبك للعميل
         async function openTrackModal(prefillId = '') {
             openModal('trackModal');
             const inp = document.getElementById('trackOrderIdInput');
@@ -1342,48 +1585,25 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const allOrders = await res.json();
             const area = document.getElementById('trackResultsArea');
 
-            let matched = [];
-            if (queryId) {
-                matched = allOrders.filter(o => String(o.order_id || '').toUpperCase() === queryId);
-            } else if (myOrderIds.length > 0) {
-                matched = allOrders.filter(o => myOrderIds.includes(o.order_id));
-            } else {
-                matched = allOrders.slice(-3);
-            }
+            let matched = queryId
+                ? allOrders.filter(o => String(o.order_id || '').toUpperCase() === queryId)
+                : (myOrderIds.length ? allOrders.filter(o => myOrderIds.includes(o.order_id)) : allOrders.slice(-3));
 
             if (!matched.length) {
                 area.innerHTML = `<div class="text-center py-8 text-sm text-slate-500 font-bold">لم يتم العثور على طلب بهذا الرقم.</div>`;
                 return;
             }
 
-            area.innerHTML = matched.slice().reverse().map(o => {
-                const st = o.status || 'pending';
-                const step1Done = true;
-                const step2Done = (st === 'prepared' || st === 'out_for_delivery' || st === 'completed');
-                const step3Done = (st === 'out_for_delivery');
-
-                return `
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
-                        <span class="font-black text-sm text-slate-900">طلب #${o.order_id}</span>
-                        <span class="bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full">
-                            ${getOrderStatusLabel(st)}
-                        </span>
+            area.innerHTML = matched.slice().reverse().map(o => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <span class="font-black text-sm">طلب #${o.order_id}</span>
+                        <span class="bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full">${getOrderStatusLabel(o.status)}</span>
                     </div>
                     <div class="text-xs text-slate-600"><strong>العنوان:</strong> ${o.address}</div>
-                    <div class="grid grid-cols-3 gap-2 text-center text-xs pt-1">
-                        <div class="p-2 rounded-lg border ${step1Done ? 'bg-sky-50 border-sky-300 text-sky-900 font-extrabold' : 'bg-white text-slate-400'}">
-                            1. قيد المراجعة
-                        </div>
-                        <div class="p-2 rounded-lg border ${step2Done ? 'bg-amber-50 border-amber-300 text-amber-900 font-extrabold' : 'bg-white text-slate-400'}">
-                            2. تم التحضير
-                        </div>
-                        <div class="p-2 rounded-lg border ${step3Done ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-extrabold' : 'bg-white text-slate-400'}">
-                            3. في التوصيل اليوم
-                        </div>
-                    </div>
-                </div>`;
-            }).join('');
+                    <div class="text-xs text-slate-600"><strong>الدفع:</strong> ${o.payment_method || 'cash'} ${o.payment_ref ? `(${o.payment_ref})` : ''}</div>
+                </div>
+            `).join('');
         }
 
         function openWishlistModal() {
@@ -1392,31 +1612,42 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 ? favs.map(p => `
                     <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border mb-2">
                         <div class="flex items-center gap-3">
-                            <img src="${p.images[0]}" class="w-12 h-12 object-contain bg-white rounded p-1">
+                            <img src="${p.images[0]}" class="w-14 h-14 object-cover bg-white rounded border">
                             <div>
                                 <div class="font-bold text-xs">${p.name}</div>
                                 <div class="text-xs font-black text-orange-600">${formatPrice(p.price)} ج.م</div>
                             </div>
                         </div>
-                        <button onclick="addToCart('${p.id}', 1)" class="btn-orange px-3 py-1.5 rounded-lg text-xs font-bold">أضف للعربة</button>
+                        ${isInspectionCategory(p.category)
+                            ? `<button onclick="closeModal('wishlistModal'); openInspectionModal('${p.id}')" class="btn-blue px-3 py-1.5 rounded-lg text-xs font-bold">طلب معاينة</button>`
+                            : `<button onclick="addToCart('${p.id}', 1)" class="btn-orange px-3 py-1.5 rounded-lg text-xs font-bold">أضف للعربة</button>`
+                        }
                     </div>`).join('')
                 : `<div class="text-center py-8 text-slate-500 text-sm">قائمة المفضلة فارغة.</div>`;
             openModal('wishlistModal');
+        }
+
+        function toggleAdminCategoryFields() {
+            const cat = document.getElementById('admCategory').value;
+            document.getElementById('admMobileColorsBox').classList.toggle('hidden', !isMobileCategory(cat));
+            document.getElementById('admClothingSizesBox').classList.toggle('hidden', !isClothingCategory(cat));
         }
 
         function openAdminPanel() {
             resetAdminForm();
             renderAdminProducts();
             loadAdminOrders();
+            loadAdminInspections();
             openModal('adminModal');
         }
 
         function switchAdminTab(tab) {
-            ['products', 'orders', 'security'].forEach(t => {
+            ['products', 'orders', 'inspections', 'security'].forEach(t => {
                 document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.add('hidden');
             });
-            document.getElementById(`adminTab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.remove('hidden');
+            document.getElementById(`adminTab${tab.charAt(0).toUpperCase() + t.slice(1)}`).classList.remove('hidden');
             if (tab === 'orders') loadAdminOrders();
+            if (tab === 'inspections') loadAdminInspections();
         }
 
         function handleAdminImageUpload(e) {
@@ -1441,9 +1672,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function renderAdminImagesPreview() {
             document.getElementById('admImagesPreview').innerHTML = adminTempImages.map((img, i) => `
-                <div class="relative w-12 h-12 bg-slate-900 rounded border p-1">
-                    <img src="${img}" class="w-full h-full object-contain">
-                    <button type="button" onclick="adminTempImages.splice(${i},1); renderAdminImagesPreview();" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white w-4 h-4 rounded-full text-[10px]">×</button>
+                <div class="relative w-14 h-14 bg-slate-900 rounded border overflow-hidden">
+                    <img src="${img}" class="w-full h-full object-cover">
+                    <button type="button" onclick="adminTempImages.splice(${i},1); renderAdminImagesPreview();" class="absolute top-0.5 right-0.5 bg-red-600 text-white w-4 h-4 rounded-full text-[10px]">×</button>
                 </div>`).join('');
         }
 
@@ -1451,14 +1682,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             document.getElementById('editProductId').value = '';
             document.getElementById('admName').value = '';
             document.getElementById('admBrand').value = '';
+            document.getElementById('admCategory').value = 'إلكترونيات';
             document.getElementById('admOriginalPrice').value = '';
             document.getElementById('admPrice').value = '';
             document.getElementById('admDesc').value = '';
+            document.getElementById('admCustomMobileColor').value = '';
             document.getElementById('admInStock').checked = true;
             document.getElementById('admFlashDeal').checked = false;
             document.getElementById('admHeroBanner').checked = false;
+            document.querySelectorAll('.adm-mobile-color').forEach(el => el.checked = false);
+            document.querySelectorAll('.adm-size-opt').forEach(el => el.checked = true);
             adminTempImages = [];
             renderAdminImagesPreview();
+            toggleAdminCategoryFields();
         }
 
         function editAdminProduct(id) {
@@ -1474,30 +1710,49 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             document.getElementById('admInStock').checked = p.in_stock;
             document.getElementById('admFlashDeal').checked = p.is_flash_deal;
             document.getElementById('admHeroBanner').checked = !!p.is_hero_banner;
+            document.querySelectorAll('.adm-mobile-color').forEach(el => {
+                el.checked = (p.available_colors || []).includes(el.value);
+            });
+            document.querySelectorAll('.adm-size-opt').forEach(el => {
+                el.checked = (p.sizes || []).includes(el.value);
+            });
             adminTempImages = [...(p.images || [])];
             renderAdminImagesPreview();
+            toggleAdminCategoryFields();
         }
 
         async function saveAdminProduct() {
             const id = document.getElementById('editProductId').value;
             const name = document.getElementById('admName').value.trim();
+            const category = document.getElementById('admCategory').value;
             const price = parseFloat(document.getElementById('admPrice').value);
             const origPrice = parseFloat(document.getElementById('admOriginalPrice').value) || price;
             if (!name || !price) {
                 alert('يرجى إدخال اسم الصنف والسعر.');
                 return;
             }
+
+            let colors = Array.from(document.querySelectorAll('.adm-mobile-color:checked')).map(el => el.value);
+            const customColor = document.getElementById('admCustomMobileColor').value.trim();
+            if (customColor) colors.push(customColor);
+
+            const sizes = isClothingCategory(category)
+                ? Array.from(document.querySelectorAll('.adm-size-opt:checked')).map(el => el.value)
+                : [];
+
             const payload = {
                 id: id || undefined,
                 name,
                 brand: document.getElementById('admBrand').value.trim() || 'YEXORA',
-                category: document.getElementById('admCategory').value,
+                category,
                 original_price: origPrice,
                 price,
                 description: document.getElementById('admDesc').value.trim(),
                 in_stock: document.getElementById('admInStock').checked,
                 is_flash_deal: document.getElementById('admFlashDeal').checked,
                 is_hero_banner: document.getElementById('admHeroBanner').checked,
+                available_colors: isMobileCategory(category) ? colors : [],
+                sizes,
                 images: adminTempImages.length ? adminTempImages : ['https://via.placeholder.com/400']
             };
             await fetch('/api/products', {
@@ -1519,26 +1774,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function renderAdminProducts() {
             document.getElementById('adminTotalProducts').innerText = `${products.length} صنف`;
-            document.getElementById('adminProductsList').innerHTML = products.map(p => {
-                const discount = calcDiscountPercent(p.original_price, p.price);
-                return `
+            document.getElementById('adminProductsList').innerHTML = products.map(p => `
                 <div class="bg-slate-800 border border-slate-700 p-3 rounded-xl flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <img src="${p.images[0]}" class="w-12 h-12 object-contain bg-white rounded p-1">
+                        <img src="${p.images[0]}" class="w-12 h-12 object-cover bg-white rounded">
                         <div>
                             <div class="font-bold text-xs text-white line-clamp-1">${p.name}</div>
-                            <div class="text-xs mt-1">
-                                <span class="font-black text-orange-400">${formatPrice(p.price)} ج.م</span>
-                                ${discount > 0 ? `<span class="line-through text-slate-400 mr-2">${formatPrice(p.original_price)} ج.م</span>` : ''}
-                            </div>
+                            <div class="text-xs mt-1 text-orange-400 font-black">${formatPrice(p.price)} ج.م • ${p.category}</div>
                         </div>
                     </div>
                     <div class="flex gap-2">
                         <button onclick="editAdminProduct('${p.id}')" class="bg-sky-600 px-3 py-1.5 rounded-lg text-xs font-bold">تعديل</button>
                         <button onclick="deleteAdminProduct('${p.id}')" class="bg-red-600 px-3 py-1.5 rounded-lg text-xs font-bold">حذف</button>
                     </div>
-                </div>`;
-            }).join('');
+                </div>`).join('');
         }
 
         async function loadAdminOrders() {
@@ -1550,45 +1799,45 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد طلبات حتى الآن.</div>`;
                 return;
             }
-            container.innerHTML = orders.slice().reverse().map(o => {
-                const st = o.status || 'pending';
-                const statusLabel = getOrderStatusLabel(st);
-                const canComplete = (st === 'pending');
-                const alreadyOut = (st === 'out_for_delivery');
-
-                return `
+            container.innerHTML = orders.slice().reverse().map(o => `
                 <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-2 text-xs">
                     <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-2 gap-2">
                         <span class="font-black text-orange-400 text-sm">طلب #${o.order_id}</span>
-                        <span class="px-2.5 py-0.5 rounded font-bold bg-sky-500/20 text-sky-300">
-                            الحالة: ${statusLabel}
-                        </span>
+                        <span class="px-2.5 py-0.5 rounded font-bold bg-sky-500/20 text-sky-300">${getOrderStatusLabel(o.status)}</span>
                         <span class="text-slate-400">${o.created_at}</span>
                     </div>
-                    <div><strong class="text-sky-400">العميل:</strong> ${o.customer_name} - ${o.phone}</div>
+                    <div><strong class="text-sky-400">العميل:</strong> ${o.customer_name} - ${o.phone} (${o.user_email || ''})</div>
                     <div><strong class="text-sky-400">العنوان:</strong> ${o.address}</div>
+                    <div><strong class="text-amber-400">الدفع:</strong> ${o.payment_method || 'cash'} ${o.payment_ref ? `- مرجع: ${o.payment_ref}` : ''}</div>
                     <div class="bg-slate-900 p-2.5 rounded-lg space-y-1">
-                        ${(o.items || []).map(i => `<div>• ${i.name} (الكمية: ${i.qty}) — ${formatPrice(i.price * i.qty)} ج.م</div>`).join('')}
+                        ${(o.items || []).map(i => `<div>• ${i.name} ${i.size ? `[${i.size}]` : ''} ${i.color ? `[${i.color}]` : ''} (الكمية: ${i.qty})</div>`).join('')}
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <span class="font-black text-emerald-400 text-sm">الإجمالي: ${formatPrice(o.total)} ج.م</span>
-                        <div class="flex flex-wrap gap-2">
-                            ${canComplete ? `
-                                <button onclick="setOrderStatus('${o.order_id}', 'prepared')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-black">
-                                    <i class="fa-solid fa-check ml-1"></i> إتمام الطلب (تم التحضير)
-                                </button>
-                            ` : ''}
-                            ${!alreadyOut ? `
-                                <button onclick="setOrderStatus('${o.order_id}', 'out_for_delivery')" class="bg-orange-500 hover:bg-orange-400 text-white px-3.5 py-1.5 rounded-lg text-xs font-black">
-                                    <i class="fa-solid fa-motorcycle ml-1"></i> استلام المندوب (في التوصيل اليوم)
-                                </button>
-                            ` : `
-                                <span class="text-emerald-400 font-bold px-2 py-1">✔ تم التسليم للمندوب للتوصيل اليوم</span>
-                            `}
-                        </div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="setOrderStatus('${o.order_id}', 'prepared')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-black">تم التحضير</button>
+                        <button onclick="setOrderStatus('${o.order_id}', 'out_for_delivery')" class="bg-orange-500 text-white px-3 py-1.5 rounded-lg text-xs font-black">في التوصيل اليوم</button>
                     </div>
-                </div>`;
-            }).join('');
+                </div>`).join('');
+        }
+
+        async function loadAdminInspections() {
+            const res = await fetch('/api/inspections');
+            const list = await res.json();
+            document.getElementById('adminInspectionsCount').innerText = list.length;
+            const container = document.getElementById('adminInspectionsList');
+            if (!list.length) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد طلبات معاينة حالياً.</div>`;
+                return;
+            }
+            container.innerHTML = list.slice().reverse().map(item => `
+                <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1.5 text-xs">
+                    <div class="flex justify-between font-black text-emerald-400">
+                        <span>معاينة #${item.inspection_id} (${item.category})</span>
+                        <span>${item.appointment_date}</span>
+                    </div>
+                    <div><strong>العنصر:</strong> ${item.item_name}</div>
+                    <div><strong>العميل:</strong> ${item.customer_name} - ${item.phone} (${item.user_email || ''})</div>
+                    ${item.notes ? `<div><strong>ملاحظات:</strong> ${item.notes}</div>` : ''}
+                </div>`).join('');
         }
 
         async function setOrderStatus(orderId, newStatus) {
@@ -1598,7 +1847,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 body: JSON.stringify({ status: newStatus })
             });
             if (res.ok) {
-                showToast(`تم تحديث حالة الطلب #${orderId} إلى: ${getOrderStatusLabel(newStatus)}`);
+                showToast(`تم تحديث حالة الطلب #${orderId}`);
                 loadAdminOrders();
             }
         }
@@ -1667,8 +1916,8 @@ def api_auth_send_code():
     email = str(payload.get("email", "")).strip().lower()
     store_password = str(payload.get("store_password", "")).strip()
 
-    if not email or "@" not in email or not store_password:
-        return jsonify({"status": "error", "message": "يرجى إدخال البريد الإلكتروني وكلمة المرور."}), 400
+    if not email.endswith("@gmail.com") or not store_password:
+        return jsonify({"status": "error", "message": "الدخول متاح لحسابات Gmail فقط مع كلمة المرور."}), 400
 
     users = load_json(USERS_FILE, [])
     existing_user = next((u for u in users if u["email"] == email), None)
@@ -1682,10 +1931,7 @@ def api_auth_send_code():
     }
 
     sent, info_msg = send_gmail_verification_code(email, code)
-    response_data = {
-        "status": "success",
-        "message": info_msg
-    }
+    response_data = {"status": "success", "message": info_msg}
     if not sent:
         response_data["preview_code"] = code
     return jsonify(response_data)
@@ -1737,6 +1983,8 @@ def api_products():
             "in_stock": bool(data.get("in_stock", True)),
             "is_flash_deal": bool(data.get("is_flash_deal", False)),
             "is_hero_banner": bool(data.get("is_hero_banner", False)),
+            "available_colors": data.get("available_colors", []),
+            "sizes": data.get("sizes", []),
             "rating": 5.0,
             "reviews_count": 1,
             "images": data.get("images", []),
@@ -1760,6 +2008,8 @@ def api_products():
                 p["in_stock"] = bool(data.get("in_stock", p["in_stock"]))
                 p["is_flash_deal"] = bool(data.get("is_flash_deal", p["is_flash_deal"]))
                 p["is_hero_banner"] = bool(data.get("is_hero_banner", p.get("is_hero_banner", False)))
+                p["available_colors"] = data.get("available_colors", p.get("available_colors", []))
+                p["sizes"] = data.get("sizes", p.get("sizes", []))
                 p["description"] = data.get("description", p["description"])
                 if data.get("images"):
                     p["images"] = data["images"]
@@ -1791,6 +2041,10 @@ def api_orders():
             "city": data.get("city", ""),
             "address_details": data.get("address_details", ""),
             "address": data.get("address"),
+            "payment_method": data.get("payment_method", "cash"),
+            "payment_phone": data.get("payment_phone", ""),
+            "payment_ref": data.get("payment_ref", ""),
+            "user_email": data.get("user_email", ""),
             "items": data.get("items", []),
             "total": data.get("total", 0),
             "status": "pending",
@@ -1799,6 +2053,30 @@ def api_orders():
         orders.append(new_order)
         save_json(ORDERS_FILE, orders)
         return jsonify({"status": "success", "order": new_order})
+
+
+@app.route("/api/inspections", methods=["GET", "POST"])
+def api_inspections():
+    inspections = load_json(INSPECTIONS_FILE, [])
+    if request.method == "GET":
+        return jsonify(inspections)
+
+    data = request.json or {}
+    new_insp = {
+        "inspection_id": f"INSP-{uuid.uuid4().hex[:6].upper()}",
+        "item_id": data.get("item_id", ""),
+        "item_name": data.get("item_name", ""),
+        "category": data.get("category", ""),
+        "customer_name": data.get("customer_name", ""),
+        "phone": data.get("phone", ""),
+        "appointment_date": data.get("appointment_date", ""),
+        "notes": data.get("notes", ""),
+        "user_email": data.get("user_email", ""),
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M")
+    }
+    inspections.append(new_insp)
+    save_json(INSPECTIONS_FILE, inspections)
+    return jsonify({"status": "success", "inspection": new_insp})
 
 
 @app.route("/api/orders/<order_id>/status", methods=["POST"])
