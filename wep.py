@@ -174,7 +174,8 @@ DEFAULT_PRODUCTS = [
 ]
 
 DEFAULT_SETTINGS = {
-    "admin_password": "1"
+    "admin_password": "1",
+    "banner_duration_sec": 5
 }
 
 
@@ -303,189 +304,384 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- الشريط العلوي -->
-    <header class="yex-header text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
-        <div class="max-w-[1500px] mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- واجهة المتجر الكاملة -->
+    <div id="storefrontView" class="flex-1 flex flex-col">
+        <!-- الشريط العلوي -->
+        <header class="yex-header text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
+            <div class="max-w-[1500px] mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-3">
 
-            <!-- الشعار (LTR ثابت حتى لا ينعكس في RTL + 12 ضغطة لفتح الإدارة) -->
-            <div id="yexoraLogo" dir="ltr" onclick="handleLogoClick()" title="YEXORA Online Store"
-                 class="flex items-center gap-2.5 cursor-pointer no-select px-2 py-1 rounded-lg hover:ring-1 hover:ring-sky-500 transition shrink-0">
-                <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="bagBlue" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#00d2ff"/>
-                            <stop offset="100%" stop-color="#1d4ed8"/>
-                        </linearGradient>
-                        <linearGradient id="bagOrange" x1="40" y1="30" x2="100" y2="110" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#fbbf24"/>
-                            <stop offset="100%" stop-color="#f97316"/>
-                        </linearGradient>
-                    </defs>
-                    <path d="M44 36V26C44 17.163 51.163 10 60 10C68.837 10 76 17.163 76 26V36" stroke="url(#bagBlue)" stroke-width="6" stroke-linecap="round"/>
-                    <path d="M76 26V36" stroke="url(#bagOrange)" stroke-width="6" stroke-linecap="round"/>
-                    <path d="M26 36H94L100 104C100.5 108.5 97 112 92.5 112H27.5C23 112 19.5 108.5 20 104L26 36Z" fill="url(#bagBlue)"/>
-                    <path d="M60 66L84 36H94L100 104C100.5 108.5 97 112 92.5 112H60V66Z" fill="url(#bagOrange)"/>
-                    <path d="M36 44L60 72L84 44" stroke="#070d1f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M60 72V104" stroke="#070d1f" stroke-width="9" stroke-linecap="round"/>
-                    <path d="M14 68C28 88 86 86 106 46" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
-                </svg>
-                <div class="leading-tight text-left">
-                    <div class="text-2xl font-black tracking-wider text-white flex items-center">
-                        YEX<span class="text-orange-500">O</span>RA
+                <!-- الشعار (LTR ثابت حتى لا ينعكس في RTL + 12 ضغطة لفتح الإدارة) -->
+                <div id="yexoraLogo" dir="ltr" onclick="handleLogoClick()" title="YEXORA Online Store"
+                     class="flex items-center gap-2.5 cursor-pointer no-select px-2 py-1 rounded-lg hover:ring-1 hover:ring-sky-500 transition shrink-0">
+                    <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bagBlue" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#00d2ff"/>
+                                <stop offset="100%" stop-color="#1d4ed8"/>
+                            </linearGradient>
+                            <linearGradient id="bagOrange" x1="40" y1="30" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fbbf24"/>
+                                <stop offset="100%" stop-color="#f97316"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M44 36V26C44 17.163 51.163 10 60 10C68.837 10 76 17.163 76 26V36" stroke="url(#bagBlue)" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M76 26V36" stroke="url(#bagOrange)" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M26 36H94L100 104C100.5 108.5 97 112 92.5 112H27.5C23 112 19.5 108.5 20 104L26 36Z" fill="url(#bagBlue)"/>
+                        <path d="M60 66L84 36H94L100 104C100.5 108.5 97 112 92.5 112H60V66Z" fill="url(#bagOrange)"/>
+                        <path d="M36 44L60 72L84 44" stroke="#070d1f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M60 72V104" stroke="#070d1f" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M14 68C28 88 86 86 106 46" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+                    </svg>
+                    <div class="leading-tight text-left">
+                        <div class="text-2xl font-black tracking-wider text-white flex items-center">
+                            YEX<span class="text-orange-500">O</span>RA
+                        </div>
+                        <div class="text-[10px] font-bold tracking-[0.22em] text-amber-400">ONLINE STORE</div>
                     </div>
-                    <div class="text-[10px] font-bold tracking-[0.22em] text-amber-400">ONLINE STORE</div>
+                </div>
+
+                <!-- شريط البحث -->
+                <div class="flex-1 min-w-[230px] max-w-2xl flex items-stretch rounded-lg overflow-hidden ring-2 ring-transparent focus-within:ring-orange-500 bg-white">
+                    <select id="searchCategory" onchange="applyFilters()"
+                            class="bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold px-3 border-l border-slate-300 outline-none cursor-pointer">
+                        <option value="الكل">الكل</option>
+                        <option value="إلكترونيات">إلكترونيات</option>
+                        <option value="موبايلات">موبايلات</option>
+                        <option value="أزياء وساعات">أزياء وساعات</option>
+                        <option value="عقارات">عقارات</option>
+                        <option value="سيارات">سيارات</option>
+                        <option value="منزل ومطبخ">منزل ومطبخ</option>
+                        <option value="عطور وعناية">عطور وعناية</option>
+                        <option value="رياضة ولياقة">رياضة ولياقة</option>
+                    </select>
+                    <input type="text" id="searchInput" oninput="applyFilters()"
+                           placeholder="ابحث في YEXORA عن لابتوب، موبايل، ملابس، عقارات، سيارات..."
+                           class="flex-1 px-4 py-2.5 text-slate-900 text-sm outline-none">
+                    <button onclick="applyFilters()" class="btn-orange px-4 flex items-center justify-center text-base">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+
+                <!-- تتبع طلبك + حساب جوجل + المفضلة + العربة -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openTrackModal()"
+                            class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sky-900/70 hover:bg-sky-800 border border-sky-400/40 transition text-xs font-bold text-sky-200">
+                        <i class="fa-solid fa-box-open text-orange-400"></i>
+                        <span>تتبع طلبك</span>
+                    </button>
+
+                    <button onclick="openAuthModal()" id="authNavBtn"
+                            class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition text-xs font-bold">
+                        <i class="fa-brands fa-google text-orange-400 text-sm"></i>
+                        <span id="authNavLabel">دخول بحساب جوجل</span>
+                    </button>
+
+                    <button onclick="openWishlistModal()" title="المفضلة"
+                            class="relative flex items-center gap-1 px-2.5 py-2 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-heart text-orange-500 text-lg"></i>
+                        <span id="wishlistBadge"
+                              class="bg-sky-500 text-white text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+
+                    <button onclick="openCartModal()" title="عربة التسوق"
+                            class="relative flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-orange-500 transition">
+                        <div class="relative">
+                            <i class="fa-solid fa-cart-shopping text-xl text-sky-400"></i>
+                            <span id="cartBadge"
+                                  class="absolute -top-2 -right-2 bg-orange-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                        </div>
+                        <span class="hidden sm:inline text-xs font-bold text-orange-400">العربة</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- شريط البحث -->
-            <div class="flex-1 min-w-[230px] max-w-2xl flex items-stretch rounded-lg overflow-hidden ring-2 ring-transparent focus-within:ring-orange-500 bg-white">
-                <select id="searchCategory" onchange="applyFilters()"
-                        class="bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold px-3 border-l border-slate-300 outline-none cursor-pointer">
-                    <option value="الكل">الكل</option>
-                    <option value="إلكترونيات">إلكترونيات</option>
-                    <option value="موبايلات">موبايلات</option>
-                    <option value="أزياء وساعات">أزياء وساعات</option>
-                    <option value="عقارات">عقارات</option>
-                    <option value="سيارات">سيارات</option>
-                    <option value="منزل ومطبخ">منزل ومطبخ</option>
-                    <option value="عطور وعناية">عطور وعناية</option>
-                    <option value="رياضة ولياقة">رياضة ولياقة</option>
-                </select>
-                <input type="text" id="searchInput" oninput="applyFilters()"
-                       placeholder="ابحث في YEXORA عن لابتوب، موبايل، ملابس، عقارات، سيارات..."
-                       class="flex-1 px-4 py-2.5 text-slate-900 text-sm outline-none">
-                <button onclick="applyFilters()" class="btn-orange px-4 flex items-center justify-center text-base">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
+            <!-- شريط الأقسام الفرعي -->
+            <nav class="yex-subnav text-xs sm:text-sm px-4 py-2 border-t border-slate-800 overflow-x-auto">
+                <div class="max-w-[1500px] mx-auto flex items-center gap-5 whitespace-nowrap">
+                    <button onclick="filterByCategory('الكل')" class="font-bold text-orange-400 hover:text-white">
+                        <i class="fa-solid fa-bars ml-1"></i> جميع الأقسام
+                    </button>
+                    <button onclick="filterByFlashDeals()" class="text-amber-300 font-bold hover:text-white">
+                        <i class="fa-solid fa-bolt ml-1"></i> عروض البرق اليومية
+                    </button>
+                    <button onclick="filterByCategory('إلكترونيات')" class="hover:text-sky-400">إلكترونيات ولابتوب</button>
+                    <button onclick="filterByCategory('موبايلات')" class="hover:text-sky-400">موبايلات وتابلت</button>
+                    <button onclick="filterByCategory('أزياء وساعات')" class="hover:text-sky-400">أزياء وملابس</button>
+                    <button onclick="filterByCategory('عقارات')" class="text-emerald-300 font-bold hover:text-white">
+                        <i class="fa-solid fa-building ml-1"></i> عقارات
+                    </button>
+                    <button onclick="filterByCategory('سيارات')" class="text-emerald-300 font-bold hover:text-white">
+                        <i class="fa-solid fa-car ml-1"></i> سيارات
+                    </button>
+                    <button onclick="filterByCategory('منزل ومطبخ')" class="hover:text-sky-400">المنزل والمطبخ</button>
+                    <button onclick="filterByCategory('عطور وعناية')" class="hover:text-sky-400">عطور وعناية</button>
+                    <button onclick="filterInStockOnly()" class="mr-auto text-emerald-400 font-semibold">
+                        <i class="fa-solid fa-circle-check ml-1"></i> المتوفر فقط
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- شاشة بنر علوية تفاعلية لمنتجات العروض القوية -->
+        <section class="bg-gradient-to-l from-[#070d1f] via-[#0d1f49] to-[#0369a1] text-white border-b border-sky-900/50">
+            <div class="max-w-[1500px] mx-auto px-4 py-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-fire ml-1"></i> عروض YEXORA القوية
+                        </span>
+                        <span id="bannerDurationNote" class="text-xs text-sky-200">اسحب يميناً أو يساراً أو انتظر التبديل التلقائي (5 ثوانٍ)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="text-sky-200 font-bold">ينتهي عرض اليوم خلال:</span>
+                        <span id="flashCountdown" class="font-mono font-black text-orange-400 bg-slate-950/70 px-2.5 py-1 rounded">05:42:19</span>
+                    </div>
+                </div>
+
+                <div id="heroBannerViewport"
+                     onpointerdown="onBannerPointerDown(event)"
+                     onpointerup="onBannerPointerUp(event)"
+                     class="relative overflow-hidden rounded-2xl bg-slate-950/65 border border-sky-400/25 shadow-2xl cursor-grab active:cursor-grabbing select-none">
+                    <div id="heroBannerTrack" class="flex transition-transform duration-500 ease-out"></div>
+
+                    <button type="button" onclick="prevBannerSlide()" title="السابق"
+                            class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-orange-500 text-white items-center justify-center shadow-lg transition">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                    <button type="button" onclick="nextBannerSlide()" title="التالي"
+                            class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-orange-500 text-white items-center justify-center shadow-lg transition">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                </div>
+
+                <div id="heroBannerDots" class="flex items-center justify-center gap-2 mt-3"></div>
+            </div>
+        </section>
+
+        <!-- المحتوى الرئيسي وشبكة المنتجات -->
+        <main class="max-w-[1500px] w-full mx-auto px-4 py-6 flex-1">
+            <div class="bg-white rounded-xl p-3.5 mb-6 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-sm">
+                    <span class="font-bold text-slate-700">النتائج المعروضة:</span>
+                    <span id="resultsCount" class="bg-sky-100 text-sky-800 font-extrabold px-2.5 py-0.5 rounded-full">0 منتج</span>
+                    <span id="activeFilterLabel" class="text-xs text-orange-600 font-bold"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-bold text-slate-600">ترتيب حسب:</label>
+                    <select id="sortSelect" onchange="applyFilters()"
+                            class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-800 outline-none">
+                        <option value="featured">الأكثر تميزاً</option>
+                        <option value="discount">أعلى نسبة خصم</option>
+                        <option value="price_asc">السعر: من الأقل للأعلى</option>
+                        <option value="price_desc">السعر: من الأعلى للأقل</option>
+                        <option value="rating">الأعلى تقييماً</option>
+                    </select>
+                </div>
             </div>
 
-            <!-- تتبع طلبك + حساب جوجل + المفضلة + العربة -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="openTrackModal()"
-                        class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sky-900/70 hover:bg-sky-800 border border-sky-400/40 transition text-xs font-bold text-sky-200">
-                    <i class="fa-solid fa-box-open text-orange-400"></i>
-                    <span>تتبع طلبك</span>
-                </button>
+            <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
 
-                <button onclick="openAuthModal()" id="authNavBtn"
-                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition text-xs font-bold">
-                    <i class="fa-brands fa-google text-orange-400 text-sm"></i>
-                    <span id="authNavLabel">دخول بحساب جوجل</span>
+            <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+                <i class="fa-solid fa-box-open text-5xl text-slate-300 mb-3"></i>
+                <h3 class="text-lg font-bold text-slate-700">لا توجد منتجات مطابقة لبحثك</h3>
+                <button onclick="resetAllFilters()" class="btn-blue mt-4 px-5 py-2 rounded-lg text-sm font-bold">
+                    عرض جميع المنتجات
                 </button>
+            </div>
+        </main>
 
-                <button onclick="openWishlistModal()" title="المفضلة"
-                        class="relative flex items-center gap-1 px-2.5 py-2 rounded-lg hover:bg-slate-800 transition">
-                    <i class="fa-solid fa-heart text-orange-500 text-lg"></i>
-                    <span id="wishlistBadge"
-                          class="bg-sky-500 text-white text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        <footer class="bg-[#070d1f] text-slate-300 mt-12 border-t border-slate-800">
+            <div class="max-w-[1500px] mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div dir="ltr" class="text-lg font-black text-white">YEX<span class="text-orange-500">O</span>RA <span class="text-xs font-normal text-slate-400">ONLINE STORE</span></div>
+                <div class="text-slate-400">© 2026 YEXORA Online Store. جميع الحقوق محفوظة.</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- صفحة الإدارة الكاملة -->
+    <section id="adminFullPage" style="display: none;" class="min-h-screen w-full bg-slate-900 text-white">
+        <div class="bg-[#070d1f] px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 sticky top-0 z-30">
+            <div class="flex items-center gap-3">
+                <span class="bg-orange-500 text-white text-xs font-black px-2.5 py-1 rounded">ADMIN MODE</span>
+                <h2 class="text-lg sm:text-xl font-black text-sky-400">لوحة تحكم إدارة متجر YEXORA</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="adminTabBtnProducts" onclick="switchAdminTab('products')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white">
+                    الأصناف والخصومات
                 </button>
-
-                <button onclick="openCartModal()" title="عربة التسوق"
-                        class="relative flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-orange-500 transition">
-                    <div class="relative">
-                        <i class="fa-solid fa-cart-shopping text-xl text-sky-400"></i>
-                        <span id="cartBadge"
-                              class="absolute -top-2 -right-2 bg-orange-500 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
-                    </div>
-                    <span class="hidden sm:inline text-xs font-bold text-orange-400">العربة</span>
+                <button type="button" id="adminTabBtnOrders" onclick="switchAdminTab('orders')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    طلبات العملاء (<span id="adminOrdersCount">0</span>)
+                </button>
+                <button type="button" id="adminTabBtnInspections" onclick="switchAdminTab('inspections')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700">
+                    طلبات المعاينة (<span id="adminInspectionsCount">0</span>)
+                </button>
+                <button type="button" id="adminTabBtnSecurity" onclick="switchAdminTab('security')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-amber-300 hover:bg-slate-700">
+                    إعدادات البنر وكلمة المرور
+                </button>
+                <button type="button" onclick="exitAdminFullPage()" class="mr-2 bg-red-600 hover:bg-red-500 text-white px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold">
+                    العودة للمتجر
                 </button>
             </div>
         </div>
 
-        <!-- شريط الأقسام الفرعي -->
-        <nav class="yex-subnav text-xs sm:text-sm px-4 py-2 border-t border-slate-800 overflow-x-auto">
-            <div class="max-w-[1500px] mx-auto flex items-center gap-5 whitespace-nowrap">
-                <button onclick="filterByCategory('الكل')" class="font-bold text-orange-400 hover:text-white">
-                    <i class="fa-solid fa-bars ml-1"></i> جميع الأقسام
-                </button>
-                <button onclick="filterByFlashDeals()" class="text-amber-300 font-bold hover:text-white">
-                    <i class="fa-solid fa-bolt ml-1"></i> عروض البرق اليومية
-                </button>
-                <button onclick="filterByCategory('إلكترونيات')" class="hover:text-sky-400">إلكترونيات ولابتوب</button>
-                <button onclick="filterByCategory('موبايلات')" class="hover:text-sky-400">موبايلات وتابلت</button>
-                <button onclick="filterByCategory('أزياء وساعات')" class="hover:text-sky-400">أزياء وملابس</button>
-                <button onclick="filterByCategory('عقارات')" class="text-emerald-300 font-bold hover:text-white">
-                    <i class="fa-solid fa-building ml-1"></i> عقارات
-                </button>
-                <button onclick="filterByCategory('سيارات')" class="text-emerald-300 font-bold hover:text-white">
-                    <i class="fa-solid fa-car ml-1"></i> سيارات
-                </button>
-                <button onclick="filterByCategory('منزل ومطبخ')" class="hover:text-sky-400">المنزل والمطبخ</button>
-                <button onclick="filterByCategory('عطور وعناية')" class="hover:text-sky-400">عطور وعناية</button>
-                <button onclick="filterInStockOnly()" class="mr-auto text-emerald-400 font-semibold">
-                    <i class="fa-solid fa-circle-check ml-1"></i> المتوفر فقط
-                </button>
-            </div>
-        </nav>
-    </header>
+        <div class="max-w-[1500px] mx-auto p-5 sm:p-8">
+            <div id="adminTabProducts" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-3">
+                    <h3 id="adminFormTitle" class="text-base font-extrabold text-orange-400 border-b border-slate-700 pb-2">
+                        إضافة صنف جديد
+                    </h3>
+                    <input type="hidden" id="editProductId">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">اسم الصنف *</label>
+                        <input type="text" id="admName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">الماركة</label>
+                            <input type="text" id="admBrand" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">القسم</label>
+                            <select id="admCategory" onchange="toggleAdminCategoryFields()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                                <option value="إلكترونيات">إلكترونيات</option>
+                                <option value="موبايلات">موبايلات</option>
+                                <option value="أزياء وساعات">أزياء وساعات</option>
+                                <option value="عقارات">عقارات</option>
+                                <option value="سيارات">سيارات</option>
+                                <option value="منزل ومطبخ">منزل ومطبخ</option>
+                                <option value="عطور وعناية">عطور وعناية</option>
+                                <option value="رياضة ولياقة">رياضة ولياقة</option>
+                            </select>
+                        </div>
+                    </div>
 
-    <!-- شاشة بنر علوية تفاعلية لمنتجات العروض القوية -->
-    <section class="bg-gradient-to-l from-[#070d1f] via-[#0d1f49] to-[#0369a1] text-white border-b border-sky-900/50">
-        <div class="max-w-[1500px] mx-auto px-4 py-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full">
-                        <i class="fa-solid fa-fire ml-1"></i> عروض YEXORA القوية
-                    </span>
-                    <span class="text-xs text-sky-200">اسحب يميناً أو يساراً أو انتظر التبديل التلقائي</span>
+                    <!-- ألوان الموبايلات المتاحة عند التكويد -->
+                    <div id="admMobileColorsBox" class="hidden bg-slate-900 p-3 rounded-lg border border-sky-500/40 space-y-2">
+                        <label class="block text-xs font-extrabold text-sky-400">تحديد لون الموبايل المتوفر:</label>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أسود"> أسود</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أبيض"> أبيض</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="تيتانيوم طبيعي"> تيتانيوم طبيعي</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أزرق"> أزرق</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="فضي"> فضي</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="ذهبي"> ذهبي</label>
+                        </div>
+                        <input type="text" id="admCustomMobileColor" placeholder="لون إضافي (اختياري) مثل: أخضر تيتانيوم"
+                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none">
+                    </div>
+
+                    <!-- مقاسات الملابس المتاحة -->
+                    <div id="admClothingSizesBox" class="hidden bg-slate-900 p-3 rounded-lg border border-amber-500/40 space-y-2">
+                        <label class="block text-xs font-extrabold text-amber-400">المقاسات المتاحة للملابس:</label>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="S" checked> سمول (S)</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="M" checked> مديوم (M)</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="L" checked> لارج (L)</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="XL" checked> XL</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="2XL" checked> 2XL</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="3XL" checked> 3XL</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="4XL" checked> 4XL</label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 bg-slate-900 p-3 rounded-lg border border-orange-500/30">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">السعر الأصلي</label>
+                            <input type="number" id="admOriginalPrice" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-emerald-400 font-bold mb-1">السعر الحالي *</label>
+                            <input type="number" id="admPrice" class="w-full bg-slate-800 border border-emerald-500/50 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-sky-400">صور الصنف من الجهاز أو رابط</label>
+                        <input type="file" id="admImageFiles" accept="image/*" multiple onchange="handleAdminImageUpload(event)"
+                               class="w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white">
+                        <div class="flex gap-2">
+                            <input type="text" id="admImageUrl" placeholder="رابط صورة https://..."
+                                   class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none">
+                            <button type="button" onclick="addImageUrlToPreview()" class="bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">+</button>
+                        </div>
+                        <div id="admImagesPreview" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">الوصف</label>
+                        <textarea id="admDesc" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none"></textarea>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-bold">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="admInStock" checked class="accent-emerald-500"> متوفر
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="admFlashDeal" class="accent-orange-500"> عرض برق
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="admHeroBanner" class="accent-sky-400"> عرض قوي بالبنر العلوي
+                        </label>
+                    </div>
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" onclick="saveAdminProduct()" class="btn-orange flex-1 py-2.5 rounded-lg font-extrabold text-sm">
+                            حفظ ونشر الصنف
+                        </button>
+                        <button type="button" onclick="resetAdminForm()" class="bg-slate-700 px-4 py-2.5 rounded-lg text-xs font-bold">
+                            تفريغ
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2 text-xs">
-                    <span class="text-sky-200 font-bold">ينتهي عرض اليوم خلال:</span>
-                    <span id="flashCountdown" class="font-mono font-black text-orange-400 bg-slate-950/70 px-2.5 py-1 rounded">05:42:19</span>
+
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-base font-extrabold text-sky-400">الأصناف الحالية</h3>
+                        <span id="adminTotalProducts" class="text-xs bg-slate-800 px-3 py-1 rounded-full">0 صنف</span>
+                    </div>
+                    <input type="text" id="adminProductSearch" oninput="renderAdminProducts()"
+                           placeholder="ابحث باسم الصنف أو القسم أو الماركة للتعديل أو الحذف..."
+                           class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-sky-500">
+                    <div id="adminProductsList" class="space-y-2.5"></div>
                 </div>
             </div>
 
-            <div id="heroBannerViewport"
-                 onpointerdown="onBannerPointerDown(event)"
-                 onpointerup="onBannerPointerUp(event)"
-                 class="relative overflow-hidden rounded-2xl bg-slate-950/65 border border-sky-400/25 shadow-2xl cursor-grab active:cursor-grabbing select-none">
-                <div id="heroBannerTrack" class="flex transition-transform duration-500 ease-out"></div>
-
-                <button type="button" onclick="prevBannerSlide()" title="السابق"
-                        class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-orange-500 text-white items-center justify-center shadow-lg transition">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
-                <button type="button" onclick="nextBannerSlide()" title="التالي"
-                        class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-orange-500 text-white items-center justify-center shadow-lg transition">
-                    <i class="fa-solid fa-chevron-left"></i>
-                </button>
+            <div id="adminTabOrders" style="display: none;" class="space-y-4">
+                <h3 class="text-base font-extrabold text-orange-400">إدارة طلبات العملاء وحالات التوصيل</h3>
+                <div id="adminOrdersList" class="space-y-3"></div>
             </div>
 
-            <div id="heroBannerDots" class="flex items-center justify-center gap-2 mt-3"></div>
+            <div id="adminTabInspections" style="display: none;" class="space-y-4">
+                <h3 class="text-base font-extrabold text-emerald-400">طلبات معاينة العقارات والسيارات</h3>
+                <div id="adminInspectionsList" class="space-y-3"></div>
+            </div>
+
+            <div id="adminTabSecurity" style="display: none;" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+                    <h3 class="text-base font-extrabold text-sky-400">مدة عرض عروض البنر العلوي</h3>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">المدة بين كل عرض وآخر (بالثواني)</label>
+                        <input type="number" id="admBannerDuration" min="2" max="120" value="5"
+                               class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                    </div>
+                    <button type="button" onclick="saveBannerDuration()" class="btn-blue px-5 py-2.5 rounded-lg font-extrabold text-sm">
+                        حفظ مدة البنر
+                    </button>
+                </div>
+
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+                    <h3 class="text-base font-extrabold text-amber-400">تغيير كلمة مرور لوحة الإدارة</h3>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">كلمة المرور الحالية</label>
+                        <input type="password" id="secCurrentPass" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">كلمة المرور الجديدة</label>
+                        <input type="password" id="secNewPass" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
+                    </div>
+                    <button type="button" onclick="updateAdminPassword()" class="btn-orange px-5 py-2.5 rounded-lg font-extrabold text-sm">
+                        حفظ كلمة المرور الجديدة
+                    </button>
+                </div>
+            </div>
         </div>
     </section>
-
-    <!-- المحتوى الرئيسي وشبكة المنتجات -->
-    <main class="max-w-[1500px] w-full mx-auto px-4 py-6 flex-1">
-        <div class="bg-white rounded-xl p-3.5 mb-6 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-sm">
-                <span class="font-bold text-slate-700">النتائج المعروضة:</span>
-                <span id="resultsCount" class="bg-sky-100 text-sky-800 font-extrabold px-2.5 py-0.5 rounded-full">0 منتج</span>
-                <span id="activeFilterLabel" class="text-xs text-orange-600 font-bold"></span>
-            </div>
-            <div class="flex items-center gap-2">
-                <label class="text-xs font-bold text-slate-600">ترتيب حسب:</label>
-                <select id="sortSelect" onchange="applyFilters()"
-                        class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-800 outline-none">
-                    <option value="featured">الأكثر تميزاً</option>
-                    <option value="discount">أعلى نسبة خصم</option>
-                    <option value="price_asc">السعر: من الأقل للأعلى</option>
-                    <option value="price_desc">السعر: من الأعلى للأقل</option>
-                    <option value="rating">الأعلى تقييماً</option>
-                </select>
-            </div>
-        </div>
-
-        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
-
-        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
-            <i class="fa-solid fa-box-open text-5xl text-slate-300 mb-3"></i>
-            <h3 class="text-lg font-bold text-slate-700">لا توجد منتجات مطابقة لبحثك</h3>
-            <button onclick="resetAllFilters()" class="btn-blue mt-4 px-5 py-2 rounded-lg text-sm font-bold">
-                عرض جميع المنتجات
-            </button>
-        </div>
-    </main>
 
     <!-- نافذة طلب معاينة (للعقارات والسيارات) -->
     <div id="inspectionModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
@@ -599,7 +795,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
     </div>
 
-    <!-- نافذة كلمة مرور الإدارة -->
+    <!-- نافذة كلمة مرور الإدارة (بدون إظهار الافتراضي) -->
     <div id="adminPassModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 text-white rounded-2xl max-w-sm w-full border border-orange-500/50 overflow-hidden shadow-2xl">
             <div class="bg-[#070d1f] px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
@@ -611,183 +807,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </button>
             </div>
             <div class="p-5 space-y-3">
-                <p class="text-xs text-slate-300">أدخل كلمة مرور الإدارة (الافتراضي: <strong class="text-amber-400">1</strong>):</p>
+                <p class="text-xs text-slate-300">أدخل كلمة مرور الإدارة:</p>
                 <input type="password" id="adminLoginPassInput" placeholder="كلمة المرور..."
                        onkeydown="if(event.key==='Enter') verifyAdminPassword()"
                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-orange-500">
                 <button onclick="verifyAdminPassword()" class="btn-orange w-full py-2.5 rounded-lg font-extrabold text-sm">
                     دخول
                 </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- لوحة تحكم الإدارة -->
-    <div id="adminModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-2 sm:p-5 overflow-y-auto">
-        <div class="bg-slate-900 text-white rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl border border-sky-500/40 my-auto">
-            <div class="bg-[#070d1f] px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
-                <div class="flex items-center gap-3">
-                    <span class="bg-orange-500 text-white text-xs font-black px-2.5 py-1 rounded">ADMIN MODE</span>
-                    <h2 class="text-lg sm:text-xl font-black text-sky-400">لوحة تحكم إدارة متجر YEXORA</h2>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="switchAdminTab('products')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white">
-                        الأصناف والخصومات
-                    </button>
-                    <button onclick="switchAdminTab('orders')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-                        طلبات العملاء (<span id="adminOrdersCount">0</span>)
-                    </button>
-                    <button onclick="switchAdminTab('inspections')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700">
-                        طلبات المعاينة (<span id="adminInspectionsCount">0</span>)
-                    </button>
-                    <button onclick="switchAdminTab('security')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-amber-300 hover:bg-slate-700">
-                        تغيير كلمة المرور
-                    </button>
-                    <button onclick="closeModal('adminModal')" class="mr-2 text-slate-400 hover:text-orange-500 text-2xl">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="p-5 sm:p-6 max-h-[84vh] overflow-y-auto">
-                <div id="adminTabProducts" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div class="lg:col-span-5 bg-slate-800/80 p-5 rounded-xl border border-slate-700 space-y-3">
-                        <h3 id="adminFormTitle" class="text-base font-extrabold text-orange-400 border-b border-slate-700 pb-2">
-                            إضافة صنف جديد
-                        </h3>
-                        <input type="hidden" id="editProductId">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-300 mb-1">اسم الصنف *</label>
-                            <input type="text" id="admName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-300 mb-1">الماركة</label>
-                                <input type="text" id="admBrand" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-300 mb-1">القسم</label>
-                                <select id="admCategory" onchange="toggleAdminCategoryFields()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
-                                    <option value="إلكترونيات">إلكترونيات</option>
-                                    <option value="موبايلات">موبايلات</option>
-                                    <option value="أزياء وساعات">أزياء وساعات</option>
-                                    <option value="عقارات">عقارات</option>
-                                    <option value="سيارات">سيارات</option>
-                                    <option value="منزل ومطبخ">منزل ومطبخ</option>
-                                    <option value="عطور وعناية">عطور وعناية</option>
-                                    <option value="رياضة ولياقة">رياضة ولياقة</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- ألوان الموبايلات المتاحة عند التكويد -->
-                        <div id="admMobileColorsBox" class="hidden bg-slate-900 p-3 rounded-lg border border-sky-500/40 space-y-2">
-                            <label class="block text-xs font-extrabold text-sky-400">تحديد لون الموبايل المتوفر:</label>
-                            <div class="flex flex-wrap gap-2 text-xs">
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أسود"> أسود</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أبيض"> أبيض</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="تيتانيوم طبيعي"> تيتانيوم طبيعي</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="أزرق"> أزرق</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="فضي"> فضي</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-mobile-color" value="ذهبي"> ذهبي</label>
-                            </div>
-                            <input type="text" id="admCustomMobileColor" placeholder="لون إضافي (اختياري) مثل: أخضر تيتانيوم"
-                                   class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none">
-                        </div>
-
-                        <!-- مقاسات الملابس المتاحة -->
-                        <div id="admClothingSizesBox" class="hidden bg-slate-900 p-3 rounded-lg border border-amber-500/40 space-y-2">
-                            <label class="block text-xs font-extrabold text-amber-400">المقاسات المتاحة للملابس:</label>
-                            <div class="flex flex-wrap gap-2 text-xs">
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="S" checked> سمول (S)</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="M" checked> مديوم (M)</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="L" checked> لارج (L)</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="XL" checked> XL</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="2XL" checked> 2XL</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="3XL" checked> 3XL</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" class="adm-size-opt" value="4XL" checked> 4XL</label>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3 bg-slate-900 p-3 rounded-lg border border-orange-500/30">
-                            <div>
-                                <label class="block text-[11px] text-slate-400 mb-1">السعر الأصلي</label>
-                                <input type="number" id="admOriginalPrice" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-emerald-400 font-bold mb-1">السعر الحالي *</label>
-                                <input type="number" id="admPrice" class="w-full bg-slate-800 border border-emerald-500/50 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
-                            </div>
-                        </div>
-                        <div class="space-y-2">
-                            <label class="block text-xs font-bold text-sky-400">صور الصنف من الجهاز أو رابط</label>
-                            <input type="file" id="admImageFiles" accept="image/*" multiple onchange="handleAdminImageUpload(event)"
-                                   class="w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white">
-                            <div class="flex gap-2">
-                                <input type="text" id="admImageUrl" placeholder="رابط صورة https://..."
-                                       class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none">
-                                <button type="button" onclick="addImageUrlToPreview()" class="bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">+</button>
-                            </div>
-                            <div id="admImagesPreview" class="flex flex-wrap gap-2"></div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-300 mb-1">الوصف</label>
-                            <textarea id="admDesc" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none"></textarea>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-4 text-xs font-bold">
-                            <label class="flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" id="admInStock" checked class="accent-emerald-500"> متوفر
-                            </label>
-                            <label class="flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" id="admFlashDeal" class="accent-orange-500"> عرض برق
-                            </label>
-                            <label class="flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" id="admHeroBanner" class="accent-sky-400"> عرض قوي بالبنر العلوي
-                            </label>
-                        </div>
-                        <div class="flex gap-2 pt-1">
-                            <button type="button" onclick="saveAdminProduct()" class="btn-orange flex-1 py-2.5 rounded-lg font-extrabold text-sm">
-                                حفظ ونشر الصنف
-                            </button>
-                            <button type="button" onclick="resetAdminForm()" class="bg-slate-700 px-4 py-2.5 rounded-lg text-xs font-bold">
-                                تفريغ
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-7 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-base font-extrabold text-sky-400">الأصناف الحالية</h3>
-                            <span id="adminTotalProducts" class="text-xs bg-slate-800 px-3 py-1 rounded-full">0 صنف</span>
-                        </div>
-                        <div id="adminProductsList" class="space-y-2.5 max-h-[580px] overflow-y-auto"></div>
-                    </div>
-                </div>
-
-                <div id="adminTabOrders" class="hidden space-y-4">
-                    <h3 class="text-base font-extrabold text-orange-400">إدارة طلبات العملاء وحالات التوصيل</h3>
-                    <div id="adminOrdersList" class="space-y-3"></div>
-                </div>
-
-                <div id="adminTabInspections" class="hidden space-y-4">
-                    <h3 class="text-base font-extrabold text-emerald-400">طلبات معاينة العقارات والسيارات</h3>
-                    <div id="adminInspectionsList" class="space-y-3"></div>
-                </div>
-
-                <div id="adminTabSecurity" class="hidden max-w-md bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
-                    <h3 class="text-base font-extrabold text-amber-400">تغيير كلمة مرور لوحة الإدارة</h3>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 mb-1">كلمة المرور الحالية</label>
-                        <input type="password" id="secCurrentPass" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 mb-1">كلمة المرور الجديدة</label>
-                        <input type="password" id="secNewPass" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none">
-                    </div>
-                    <button onclick="updateAdminPassword()" class="btn-orange px-5 py-2.5 rounded-lg font-extrabold text-sm">
-                        حفظ كلمة المرور الجديدة
-                    </button>
-                </div>
             </div>
         </div>
     </div>
@@ -830,13 +856,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <span id="toastMsg">تمت العملية بنجاح</span>
     </div>
 
-    <footer class="bg-[#070d1f] text-slate-300 mt-12 border-t border-slate-800">
-        <div class="max-w-[1500px] mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div dir="ltr" class="text-lg font-black text-white">YEX<span class="text-orange-500">O</span>RA <span class="text-xs font-normal text-slate-400">ONLINE STORE</span></div>
-            <div class="text-slate-400">© 2026 YEXORA Online Store. جميع الحقوق محفوظة.</div>
-        </div>
-    </footer>
-
     <script>
         const PAYMENT_PHONE = "01098132500";
         const SIZE_LABELS = {
@@ -856,6 +875,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         ];
 
         let products = [];
+        let storeSettings = { banner_duration_sec: 5 };
         let cart = JSON.parse(localStorage.getItem('yexora_cart') || '[]');
         let wishlist = JSON.parse(localStorage.getItem('yexora_wishlist') || '[]');
         let currentUser = JSON.parse(localStorage.getItem('yexora_user') || 'null');
@@ -910,6 +930,35 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 openAdminPanel();
             } else {
                 alert('كلمة مرور الإدارة غير صحيحة.');
+            }
+        }
+
+        async function fetchSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                if (res.ok) {
+                    storeSettings = await res.json();
+                    const sec = Math.max(2, Number(storeSettings.banner_duration_sec || 5));
+                    const inp = document.getElementById('admBannerDuration');
+                    if (inp) inp.value = sec;
+                    const note = document.getElementById('bannerDurationNote');
+                    if (note) note.innerText = `اسحب يميناً أو يساراً أو انتظر التبديل التلقائي (${sec} ثوانٍ)`;
+                }
+            } catch (e) {}
+        }
+
+        async function saveBannerDuration() {
+            const sec = Math.max(2, Math.min(120, parseInt(document.getElementById('admBannerDuration').value || 5)));
+            const res = await fetch('/api/settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ banner_duration_sec: sec })
+            });
+            if (res.ok) {
+                storeSettings.banner_duration_sec = sec;
+                document.getElementById('bannerDurationNote').innerText = `اسحب يميناً أو يساراً أو انتظر التبديل التلقائي (${sec} ثوانٍ)`;
+                restartBannerAutoPlay();
+                showToast(`تم حفظ مدة عرض البنر (${sec} ثوانٍ)`);
             }
         }
 
@@ -1043,8 +1092,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function fetchProducts() {
-            const res = await fetch('/api/products');
-            products = await res.json();
+            await fetchSettings();
+            try {
+                const res = await fetch('/api/products');
+                products = await res.json();
+            } catch (e) {
+                products = [];
+            }
             renderHeroBanner();
             applyFilters();
             updateBadges();
@@ -1126,11 +1180,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function restartBannerAutoPlay() {
             clearInterval(bannerTimer);
+            const sec = Math.max(2, Number(storeSettings.banner_duration_sec || 5));
             if (bannerItems.length > 1) {
                 bannerTimer = setInterval(() => {
                     bannerIndex = (bannerIndex + 1) % bannerItems.length;
                     updateBannerTransform();
-                }, 4500);
+                }, sec * 1000);
             }
         }
 
@@ -1633,19 +1688,53 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             document.getElementById('admClothingSizesBox').classList.toggle('hidden', !isClothingCategory(cat));
         }
 
-        function openAdminPanel() {
+        async function openAdminPanel() {
+            document.getElementById('storefrontView').style.display = 'none';
+            const adminPage = document.getElementById('adminFullPage');
+            adminPage.style.display = 'block';
+            await fetchSettings();
+            if (!products.length) {
+                try {
+                    const res = await fetch('/api/products');
+                    products = await res.json();
+                } catch (e) {}
+            }
+            switchAdminTab('products');
             resetAdminForm();
             renderAdminProducts();
             loadAdminOrders();
             loadAdminInspections();
-            openModal('adminModal');
+            window.scrollTo(0, 0);
+        }
+
+        function exitAdminFullPage() {
+            const adminPage = document.getElementById('adminFullPage');
+            adminPage.style.display = 'none';
+            document.getElementById('storefrontView').style.display = 'flex';
+            fetchProducts();
         }
 
         function switchAdminTab(tab) {
-            ['products', 'orders', 'inspections', 'security'].forEach(t => {
-                document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.add('hidden');
+            const tabConfig = {
+                products: { id: 'adminTabProducts', display: 'grid', btn: 'adminTabBtnProducts', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700' },
+                orders: { id: 'adminTabOrders', display: 'block', btn: 'adminTabBtnOrders', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700' },
+                inspections: { id: 'adminTabInspections', display: 'block', btn: 'adminTabBtnInspections', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700' },
+                security: { id: 'adminTabSecurity', display: 'grid', btn: 'adminTabBtnSecurity', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-amber-300 hover:bg-slate-700' }
+            };
+
+            Object.entries(tabConfig).forEach(([key, cfg]) => {
+                const el = document.getElementById(cfg.id);
+                const btn = document.getElementById(cfg.btn);
+                if (key === tab) {
+                    if (el) el.style.display = cfg.display;
+                    if (btn) btn.className = cfg.activeCls;
+                } else {
+                    if (el) el.style.display = 'none';
+                    if (btn) btn.className = cfg.idleCls;
+                }
             });
-            document.getElementById(`adminTab${tab.charAt(0).toUpperCase() + t.slice(1)}`).classList.remove('hidden');
+
+            if (tab === 'products') renderAdminProducts();
             if (tab === 'orders') loadAdminOrders();
             if (tab === 'inspections') loadAdminInspections();
         }
@@ -1700,6 +1789,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         function editAdminProduct(id) {
             const p = products.find(x => x.id === id);
             if (!p) return;
+            switchAdminTab('products');
             document.getElementById('editProductId').value = p.id;
             document.getElementById('admName').value = p.name;
             document.getElementById('admBrand').value = p.brand || '';
@@ -1719,6 +1809,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             adminTempImages = [...(p.images || [])];
             renderAdminImagesPreview();
             toggleAdminCategoryFields();
+            window.scrollTo(0, 0);
         }
 
         async function saveAdminProduct() {
@@ -1773,11 +1864,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         function renderAdminProducts() {
-            document.getElementById('adminTotalProducts').innerText = `${products.length} صنف`;
-            document.getElementById('adminProductsList').innerHTML = products.map(p => `
+            const q = (document.getElementById('adminProductSearch')?.value || '').trim().toLowerCase();
+            const list = products.filter(p => !q ||
+                p.name.toLowerCase().includes(q) ||
+                (p.category || '').toLowerCase().includes(q) ||
+                (p.brand || '').toLowerCase().includes(q));
+            document.getElementById('adminTotalProducts').innerText = `${list.length} من ${products.length} صنف`;
+            document.getElementById('adminProductsList').innerHTML = list.map(p => `
                 <div class="bg-slate-800 border border-slate-700 p-3 rounded-xl flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <img src="${p.images[0]}" class="w-12 h-12 object-cover bg-white rounded">
+                        <img src="${(p.images && p.images[0]) || 'https://via.placeholder.com/100'}" class="w-12 h-12 object-cover bg-white rounded">
                         <div>
                             <div class="font-bold text-xs text-white line-clamp-1">${p.name}</div>
                             <div class="text-xs mt-1 text-orange-400 font-black">${formatPrice(p.price)} ج.م • ${p.category}</div>
@@ -1791,53 +1887,61 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function loadAdminOrders() {
-            const res = await fetch('/api/orders');
-            const orders = await res.json();
-            document.getElementById('adminOrdersCount').innerText = orders.length;
             const container = document.getElementById('adminOrdersList');
-            if (!orders.length) {
-                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد طلبات حتى الآن.</div>`;
-                return;
+            try {
+                const res = await fetch('/api/orders');
+                const orders = await res.json();
+                document.getElementById('adminOrdersCount').innerText = orders.length;
+                if (!orders.length) {
+                    container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد طلبات حتى الآن.</div>`;
+                    return;
+                }
+                container.innerHTML = orders.slice().reverse().map(o => `
+                    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-2 text-xs">
+                        <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-2 gap-2">
+                            <span class="font-black text-orange-400 text-sm">طلب #${o.order_id}</span>
+                            <span class="px-2.5 py-0.5 rounded font-bold bg-sky-500/20 text-sky-300">${getOrderStatusLabel(o.status)}</span>
+                            <span class="text-slate-400">${o.created_at}</span>
+                        </div>
+                        <div><strong class="text-sky-400">العميل:</strong> ${o.customer_name} - ${o.phone} (${o.user_email || ''})</div>
+                        <div><strong class="text-sky-400">العنوان:</strong> ${o.address}</div>
+                        <div><strong class="text-amber-400">الدفع:</strong> ${o.payment_method || 'cash'} ${o.payment_ref ? `- مرجع: ${o.payment_ref}` : ''}</div>
+                        <div class="bg-slate-900 p-2.5 rounded-lg space-y-1">
+                            ${(o.items || []).map(i => `<div>• ${i.name} ${i.size ? `[${i.size}]` : ''} ${i.color ? `[${i.color}]` : ''} (الكمية: ${i.qty})</div>`).join('')}
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button onclick="setOrderStatus('${o.order_id}', 'prepared')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-black">تم التحضير</button>
+                            <button onclick="setOrderStatus('${o.order_id}', 'out_for_delivery')" class="bg-orange-500 text-white px-3 py-1.5 rounded-lg text-xs font-black">في التوصيل اليوم</button>
+                        </div>
+                    </div>`).join('');
+            } catch (e) {
+                container.innerHTML = `<div class="text-center py-8 text-red-400 text-sm">تعذر تحميل الطلبات.</div>`;
             }
-            container.innerHTML = orders.slice().reverse().map(o => `
-                <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-2 text-xs">
-                    <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-2 gap-2">
-                        <span class="font-black text-orange-400 text-sm">طلب #${o.order_id}</span>
-                        <span class="px-2.5 py-0.5 rounded font-bold bg-sky-500/20 text-sky-300">${getOrderStatusLabel(o.status)}</span>
-                        <span class="text-slate-400">${o.created_at}</span>
-                    </div>
-                    <div><strong class="text-sky-400">العميل:</strong> ${o.customer_name} - ${o.phone} (${o.user_email || ''})</div>
-                    <div><strong class="text-sky-400">العنوان:</strong> ${o.address}</div>
-                    <div><strong class="text-amber-400">الدفع:</strong> ${o.payment_method || 'cash'} ${o.payment_ref ? `- مرجع: ${o.payment_ref}` : ''}</div>
-                    <div class="bg-slate-900 p-2.5 rounded-lg space-y-1">
-                        ${(o.items || []).map(i => `<div>• ${i.name} ${i.size ? `[${i.size}]` : ''} ${i.color ? `[${i.color}]` : ''} (الكمية: ${i.qty})</div>`).join('')}
-                    </div>
-                    <div class="flex flex-wrap gap-2 pt-1">
-                        <button onclick="setOrderStatus('${o.order_id}', 'prepared')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-black">تم التحضير</button>
-                        <button onclick="setOrderStatus('${o.order_id}', 'out_for_delivery')" class="bg-orange-500 text-white px-3 py-1.5 rounded-lg text-xs font-black">في التوصيل اليوم</button>
-                    </div>
-                </div>`).join('');
         }
 
         async function loadAdminInspections() {
-            const res = await fetch('/api/inspections');
-            const list = await res.json();
-            document.getElementById('adminInspectionsCount').innerText = list.length;
             const container = document.getElementById('adminInspectionsList');
-            if (!list.length) {
-                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد طلبات معاينة حالياً.</div>`;
-                return;
+            try {
+                const res = await fetch('/api/inspections');
+                const list = await res.json();
+                document.getElementById('adminInspectionsCount').innerText = list.length;
+                if (!list.length) {
+                    container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد طلبات معاينة حالياً.</div>`;
+                    return;
+                }
+                container.innerHTML = list.slice().reverse().map(item => `
+                    <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1.5 text-xs">
+                        <div class="flex justify-between font-black text-emerald-400">
+                            <span>معاينة #${item.inspection_id} (${item.category})</span>
+                            <span>${item.appointment_date}</span>
+                        </div>
+                        <div><strong>العنصر:</strong> ${item.item_name}</div>
+                        <div><strong>العميل:</strong> ${item.customer_name} - ${item.phone} (${item.user_email || ''})</div>
+                        ${item.notes ? `<div><strong>ملاحظات:</strong> ${item.notes}</div>` : ''}
+                    </div>`).join('');
+            } catch (e) {
+                container.innerHTML = `<div class="text-center py-8 text-red-400 text-sm">تعذر تحميل طلبات المعاينة.</div>`;
             }
-            container.innerHTML = list.slice().reverse().map(item => `
-                <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-1.5 text-xs">
-                    <div class="flex justify-between font-black text-emerald-400">
-                        <span>معاينة #${item.inspection_id} (${item.category})</span>
-                        <span>${item.appointment_date}</span>
-                    </div>
-                    <div><strong>العنصر:</strong> ${item.item_name}</div>
-                    <div><strong>العميل:</strong> ${item.customer_name} - ${item.phone} (${item.user_email || ''})</div>
-                    ${item.notes ? `<div><strong>ملاحظات:</strong> ${item.notes}</div>` : ''}
-                </div>`).join('');
         }
 
         async function setOrderStatus(orderId, newStatus) {
@@ -1884,6 +1988,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 @app.route("/")
 def index():
     return render_template_string(HTML_TEMPLATE)
+
+
+@app.route("/api/settings", methods=["GET", "PUT"])
+def api_settings():
+    settings = load_json(SETTINGS_FILE, DEFAULT_SETTINGS)
+    if request.method == "GET":
+        return jsonify({"banner_duration_sec": int(settings.get("banner_duration_sec", 5))})
+    payload = request.json or {}
+    sec = max(2, min(120, int(payload.get("banner_duration_sec", 5))))
+    settings["banner_duration_sec"] = sec
+    save_json(SETTINGS_FILE, settings)
+    return jsonify({"status": "success", "banner_duration_sec": sec})
 
 
 @app.route("/api/admin/verify", methods=["POST"])
