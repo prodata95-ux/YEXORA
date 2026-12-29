@@ -3,6 +3,7 @@ import json
 import uuid
 import random
 import smtplib
+import tempfile
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
@@ -10,10 +11,13 @@ from flask import Flask, request, jsonify, render_template_string
 
 app = Flask(__name__)
 
-STORAGE_DIR = "/tmp" if (os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")) else "."
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STORAGE_DIR = "/tmp" if (os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")) else BASE_DIR
 
 DATA_FILE = os.path.join(STORAGE_DIR, "yexora_data.json")
+DELETED_PRODUCTS_FILE = os.path.join(STORAGE_DIR, "yexora_deleted_products.json")
 ORDERS_FILE = os.path.join(STORAGE_DIR, "yexora_orders.json")
+ARCHIVE_ORDERS_FILE = os.path.join(STORAGE_DIR, "yexora_orders_archive.json")
 INSPECTIONS_FILE = os.path.join(STORAGE_DIR, "yexora_inspections.json")
 SETTINGS_FILE = os.path.join(STORAGE_DIR, "yexora_settings.json")
 USERS_FILE = os.path.join(STORAGE_DIR, "yexora_users.json")
@@ -179,12 +183,13 @@ DEFAULT_SETTINGS = {
 }
 
 
-def load_json(filepath, default_data):
+def load_json(filepath, default_data, seed_if_missing=True):
     if not os.path.exists(filepath):
-        try:
-            save_json(filepath, default_data)
-        except Exception:
-            pass
+        if seed_if_missing:
+            try:
+                save_json(filepath, default_data)
+            except Exception:
+                pass
         return default_data
     try:
         with open(filepath, "r", encoding="utf-8") as f:
@@ -197,13 +202,37 @@ def save_json(filepath, data):
     parent = os.path.dirname(filepath)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    fd, tmp_path = tempfile.mkstemp(dir=parent or ".", prefix=".tmp_", suffix=".json")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, filepath)
+    except Exception:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except Exception:
+                pass
+        raise
+
+
+def load_products_persistent():
+    deleted_ids = set(load_json(DELETED_PRODUCTS_FILE, [], seed_if_missing=False))
+    if not os.path.exists(DATA_FILE):
+        initial = [p for p in DEFAULT_PRODUCTS if p["id"] not in deleted_ids]
+        save_json(DATA_FILE, initial)
+        return initial
+    products = load_json(DATA_FILE, [], seed_if_missing=False)
+    filtered = [p for p in products if p.get("id") not in deleted_ids]
+    if len(filtered) != len(products):
+        save_json(DATA_FILE, filtered)
+    return filtered
 
 
 try:
-    load_json(DATA_FILE, DEFAULT_PRODUCTS)
+    load_products_persistent()
     load_json(ORDERS_FILE, [])
+    load_json(ARCHIVE_ORDERS_FILE, [])
     load_json(INSPECTIONS_FILE, [])
     load_json(SETTINGS_FILE, DEFAULT_SETTINGS)
     load_json(USERS_FILE, [])
@@ -512,6 +541,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <button type="button" id="adminTabBtnOrders" onclick="switchAdminTab('orders')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
                     طلبات العملاء (<span id="adminOrdersCount">0</span>)
                 </button>
+                <button type="button" id="adminTabBtnArchive" onclick="switchAdminTab('archive')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-orange-300 hover:bg-slate-700">
+                    الأرشيف (<span id="adminArchiveCount">0</span>)
+                </button>
                 <button type="button" id="adminTabBtnInspections" onclick="switchAdminTab('inspections')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700">
                     طلبات المعاينة (<span id="adminInspectionsCount">0</span>)
                 </button>
@@ -645,6 +677,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div id="adminTabOrders" style="display: none;" class="space-y-4">
                 <h3 class="text-base font-extrabold text-orange-400">إدارة طلبات العملاء وحالات التوصيل</h3>
                 <div id="adminOrdersList" class="space-y-3"></div>
+            </div>
+
+            <div id="adminTabArchive" style="display: none;" class="space-y-4">
+                <h3 class="text-base font-extrabold text-orange-400">أرشيف الطلبات (سيصلك اليوم)</h3>
+                <div id="adminArchiveList" class="space-y-3"></div>
             </div>
 
             <div id="adminTabInspections" style="display: none;" class="space-y-4">
@@ -1005,7 +1042,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         function getOrderStatusLabel(status) {
-            if (status === 'out_for_delivery') return 'في التوصيل اليوم';
+            if (status === 'out_for_delivery') return 'سيصلك اليوم';
             if (status === 'prepared' || status === 'completed') return 'تم التحضير';
             return 'قيد المراجعة';
         }
@@ -1645,7 +1682,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 : (myOrderIds.length ? allOrders.filter(o => myOrderIds.includes(o.order_id)) : allOrders.slice(-3));
 
             if (!matched.length) {
-                area.innerHTML = `<div class="text-center py-8 text-sm text-slate-500 font-bold">لم يتم العثور على طلب بهذا الرقم.</div>`;
+                area.innerHTML = `<div class="text-center py-8 text-sm text-slate-500 font-bold">لم يتم العثور على طلب نشط بهذا الرقم (الطلبات التي انتقلت إلى الأرشيف تُعرض هناك).</div>`;
                 return;
             }
 
@@ -1703,6 +1740,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             resetAdminForm();
             renderAdminProducts();
             loadAdminOrders();
+            loadAdminArchive();
             loadAdminInspections();
             window.scrollTo(0, 0);
         }
@@ -1718,6 +1756,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const tabConfig = {
                 products: { id: 'adminTabProducts', display: 'grid', btn: 'adminTabBtnProducts', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700' },
                 orders: { id: 'adminTabOrders', display: 'block', btn: 'adminTabBtnOrders', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700' },
+                archive: { id: 'adminTabArchive', display: 'block', btn: 'adminTabBtnArchive', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-orange-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-orange-300 hover:bg-slate-700' },
                 inspections: { id: 'adminTabInspections', display: 'block', btn: 'adminTabBtnInspections', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700' },
                 security: { id: 'adminTabSecurity', display: 'grid', btn: 'adminTabBtnSecurity', activeCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white', idleCls: 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-amber-300 hover:bg-slate-700' }
             };
@@ -1736,6 +1775,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             if (tab === 'products') renderAdminProducts();
             if (tab === 'orders') loadAdminOrders();
+            if (tab === 'archive') loadAdminArchive();
             if (tab === 'inspections') loadAdminInspections();
         }
 
@@ -1858,9 +1898,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function deleteAdminProduct(id) {
-            await fetch(`/api/products?id=${id}`, { method: 'DELETE' });
+            await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
             await fetchProducts();
             renderAdminProducts();
+            showToast('تم حذف الصنف نهائياً');
         }
 
         function renderAdminProducts() {
@@ -1893,7 +1934,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const orders = await res.json();
                 document.getElementById('adminOrdersCount').innerText = orders.length;
                 if (!orders.length) {
-                    container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد طلبات حتى الآن.</div>`;
+                    container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد طلبات نشطة حتى الآن.</div>`;
                     return;
                 }
                 container.innerHTML = orders.slice().reverse().map(o => `
@@ -1911,11 +1952,39 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                         <div class="flex flex-wrap gap-2 pt-1">
                             <button onclick="setOrderStatus('${o.order_id}', 'prepared')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-black">تم التحضير</button>
-                            <button onclick="setOrderStatus('${o.order_id}', 'out_for_delivery')" class="bg-orange-500 text-white px-3 py-1.5 rounded-lg text-xs font-black">في التوصيل اليوم</button>
+                            <button onclick="setOrderStatus('${o.order_id}', 'out_for_delivery')" class="bg-orange-500 text-white px-3 py-1.5 rounded-lg text-xs font-black">سيصلك اليوم (نقل للأرشيف)</button>
                         </div>
                     </div>`).join('');
             } catch (e) {
                 container.innerHTML = `<div class="text-center py-8 text-red-400 text-sm">تعذر تحميل الطلبات.</div>`;
+            }
+        }
+
+        async function loadAdminArchive() {
+            const container = document.getElementById('adminArchiveList');
+            try {
+                const res = await fetch('/api/orders/archive');
+                const archived = await res.json();
+                document.getElementById('adminArchiveCount').innerText = archived.length;
+                if (!archived.length) {
+                    container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">الأرشيف فارغ حالياً.</div>`;
+                    return;
+                }
+                container.innerHTML = archived.slice().reverse().map(o => `
+                    <div class="bg-slate-800 border border-orange-500/40 p-4 rounded-xl space-y-2 text-xs">
+                        <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-2 gap-2">
+                            <span class="font-black text-orange-400 text-sm">طلب #${o.order_id}</span>
+                            <span class="px-2.5 py-0.5 rounded font-bold bg-orange-500/20 text-orange-300">سيصلك اليوم</span>
+                            <span class="text-slate-400">${o.archived_at || o.created_at}</span>
+                        </div>
+                        <div><strong class="text-sky-400">العميل:</strong> ${o.customer_name} - ${o.phone} (${o.user_email || ''})</div>
+                        <div><strong class="text-sky-400">العنوان:</strong> ${o.address}</div>
+                        <div class="pt-1">
+                            <button onclick="confirmCourierDelivered('${o.order_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-black">المندوب وصله</button>
+                        </div>
+                    </div>`).join('');
+            } catch (e) {
+                container.innerHTML = `<div class="text-center py-8 text-red-400 text-sm">تعذر تحميل الأرشيف.</div>`;
             }
         }
 
@@ -1945,14 +2014,23 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function setOrderStatus(orderId, newStatus) {
-            const res = await fetch(`/api/orders/${orderId}/status`, {
+            const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/status`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: newStatus })
             });
             if (res.ok) {
-                showToast(`تم تحديث حالة الطلب #${orderId}`);
+                showToast(newStatus === 'out_for_delivery' ? `تم نقل الطلب #${orderId} إلى الأرشيف` : `تم تحديث حالة الطلب #${orderId}`);
                 loadAdminOrders();
+                loadAdminArchive();
+            }
+        }
+
+        async function confirmCourierDelivered(orderId) {
+            const res = await fetch(`/api/orders/archive/${encodeURIComponent(orderId)}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast(`تم تأكيد وصول المندوب وحذف الطلب #${orderId}`);
+                loadAdminArchive();
             }
         }
 
@@ -2082,15 +2160,18 @@ def api_auth_verify_code():
 
 @app.route("/api/products", methods=["GET", "POST", "PUT", "DELETE"])
 def api_products():
-    products = load_json(DATA_FILE, DEFAULT_PRODUCTS)
+    products = load_products_persistent()
 
     if request.method == "GET":
         return jsonify(products)
 
     if request.method == "POST":
         data = request.json or {}
+        new_id = f"prod_{uuid.uuid4().hex[:8]}"
+        deleted_ids = [pid for pid in load_json(DELETED_PRODUCTS_FILE, [], seed_if_missing=False) if pid != new_id]
+        save_json(DELETED_PRODUCTS_FILE, deleted_ids)
         new_product = {
-            "id": f"prod_{uuid.uuid4().hex[:8]}",
+            "id": new_id,
             "name": data.get("name"),
             "brand": data.get("brand", "YEXORA"),
             "category": data.get("category", "إلكترونيات"),
@@ -2135,8 +2216,12 @@ def api_products():
 
     if request.method == "DELETE":
         prod_id = request.args.get("id")
-        products = [p for p in products if p["id"] != prod_id]
-        save_json(DATA_FILE, products)
+        if prod_id:
+            deleted_ids = set(load_json(DELETED_PRODUCTS_FILE, [], seed_if_missing=False))
+            deleted_ids.add(prod_id)
+            save_json(DELETED_PRODUCTS_FILE, list(deleted_ids))
+            products = [p for p in products if p["id"] != prod_id]
+            save_json(DATA_FILE, products)
         return jsonify({"status": "deleted"})
 
 
@@ -2169,6 +2254,19 @@ def api_orders():
         orders.append(new_order)
         save_json(ORDERS_FILE, orders)
         return jsonify({"status": "success", "order": new_order})
+
+
+@app.route("/api/orders/archive", methods=["GET"])
+def api_orders_archive():
+    return jsonify(load_json(ARCHIVE_ORDERS_FILE, []))
+
+
+@app.route("/api/orders/archive/<order_id>", methods=["DELETE"])
+def api_delete_archived_order(order_id):
+    archived = load_json(ARCHIVE_ORDERS_FILE, [])
+    updated = [o for o in archived if o.get("order_id") != order_id]
+    save_json(ARCHIVE_ORDERS_FILE, updated)
+    return jsonify({"status": "deleted"})
 
 
 @app.route("/api/inspections", methods=["GET", "POST"])
@@ -2204,10 +2302,18 @@ def api_update_order_status(order_id):
         return jsonify({"status": "error", "message": "حالة غير صالحة."}), 400
 
     orders = load_json(ORDERS_FILE, [])
-    for o in orders:
-        if o.get("order_id") == order_id:
-            o["status"] = new_status
-            break
+    target = next((o for o in orders if o.get("order_id") == order_id), None)
+    if not target:
+        return jsonify({"status": "error", "message": "الطلب غير موجود."}), 404
+
+    target["status"] = new_status
+    if new_status == "out_for_delivery":
+        target["archived_at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        archived = load_json(ARCHIVE_ORDERS_FILE, [])
+        archived.append(target)
+        save_json(ARCHIVE_ORDERS_FILE, archived)
+        orders = [o for o in orders if o.get("order_id") != order_id]
+
     save_json(ORDERS_FILE, orders)
     return jsonify({"status": "success", "status_value": new_status})
 
