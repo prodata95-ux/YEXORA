@@ -556,6 +556,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                 <!-- تتبع طلبك + حساب جوجل + المفضلة + العربة -->
                 <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openSupportModal()"
+                            class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-400/40 transition text-xs font-bold text-emerald-200">
+                        <i class="fa-solid fa-headset text-orange-400"></i>
+                        <span>خدمة العملاء</span>
+                    </button>
+
                     <button onclick="openTrackModal()"
                             class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sky-900/70 hover:bg-sky-800 border border-sky-400/40 transition text-xs font-bold text-sky-200">
                         <i class="fa-solid fa-box-open text-orange-400"></i>
@@ -685,7 +691,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <footer class="bg-[#070d1f] text-slate-300 mt-12 border-t border-slate-800">
             <div class="max-w-[1500px] mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 text-xs">
                 <div dir="ltr" class="text-lg font-black text-white">YEX<span class="text-orange-500">O</span>RA <span class="text-xs font-normal text-slate-400">ONLINE STORE</span></div>
-                <div class="text-slate-400">© 2026 YEXORA Online Store. جميع الحقوق محفوظة.</div>
+                <div class="flex flex-wrap items-center gap-4">
+                    <button type="button" onclick="openSupportModal()" class="text-emerald-300 hover:text-white font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-headset text-orange-400"></i>
+                        <span>خدمة العملاء والشكاوى: 01156994919</span>
+                    </button>
+                    <div class="text-slate-400">© 2026 YEXORA Online Store. جميع الحقوق محفوظة.</div>
+                </div>
             </div>
         </footer>
     </div>
@@ -750,7 +762,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                     </div>
 
-                    <!-- ألوان الموبايلات المتاحة عند التكويد -->
                     <div id="admMobileColorsBox" class="hidden bg-slate-900 p-3 rounded-lg border border-sky-500/40 space-y-2">
                         <label class="block text-xs font-extrabold text-sky-400">تحديد لون الموبايل المتوفر:</label>
                         <div class="flex flex-wrap gap-2 text-xs">
@@ -765,7 +776,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none">
                     </div>
 
-                    <!-- مقاسات الملابس المتاحة -->
                     <div id="admClothingSizesBox" class="hidden bg-slate-900 p-3 rounded-lg border border-amber-500/40 space-y-2">
                         <label class="block text-xs font-extrabold text-amber-400">المقاسات المتاحة للملابس:</label>
                         <div class="flex flex-wrap gap-2 text-xs">
@@ -883,7 +893,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
     </section>
 
-    <!-- نافذة طلب معاينة (للعقارات والسيارات) -->
+    <!-- نافذة طلب معاينة -->
     <div id="inspectionModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl my-auto">
             <div class="bg-[#070d1f] text-white px-5 py-3.5 flex items-center justify-between">
@@ -945,7 +955,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
     </div>
 
-    <!-- نافذة تسجيل الدخول الإجباري لحساب جوجل + تأكيد الملكية برسالة -->
+    <!-- نافذة تسجيل الدخول -->
     <div id="authModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
             <div class="bg-[#070d1f] text-white px-5 py-3.5 flex items-center justify-between">
@@ -995,7 +1005,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
     </div>
 
-    <!-- نافذة كلمة مرور الإدارة (بدون إظهار الافتراضي) -->
+    <!-- نافذة كلمة مرور الإدارة -->
     <div id="adminPassModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 text-white rounded-2xl max-w-sm w-full border border-orange-500/50 overflow-hidden shadow-2xl">
             <div class="bg-[#070d1f] px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
@@ -1048,6 +1058,57 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <button onclick="closeModal('wishlistModal')" class="text-slate-300 hover:text-orange-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="wishlistModalBody" class="p-5 max-h-[80vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- نافذة خدمة العملاء والمشاكل والشكاوى -->
+    <div id="supportModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl my-auto">
+            <div class="bg-[#070d1f] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-extrabold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-headset text-orange-400"></i> خدمة العملاء — المشاكل والشكاوى
+                </h3>
+                <button onclick="closeModal('supportModal')" class="text-slate-300 hover:text-orange-400 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="bg-slate-900 text-white rounded-xl p-4 space-y-2 border border-sky-500/30">
+                    <div class="text-xs text-sky-300 font-bold">الخط الساخن للمشاكل والشكاوى</div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span dir="ltr" class="text-2xl font-black tracking-wider text-orange-400">01156994919</span>
+                        <button type="button" onclick="copySupportPhone()" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-600">
+                            <i class="fa-regular fa-copy ml-1"></i> نسخ
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <a href="tel:01156994919" class="btn-blue py-2.5 rounded-xl text-xs font-black text-center flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-phone"></i> اتصال مباشر
+                        </a>
+                        <a href="https://wa.me/201156994919" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-black text-center flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-base"></i> واتساب
+                        </a>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    في حال وجود أي مشكلة في الطلب، الشحن، الدفع، أو تقديم شكوى، يمكنك التواصل مباشرة مع فريق خدمة العملاء على الرقم <strong class="text-slate-900">01156994919</strong>.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل الطلب وحالته وإمكانية الإلغاء -->
+    <div id="orderDetailsModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto">
+            <div class="bg-[#070d1f] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="orderDetailsTitle" class="font-extrabold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-orange-400"></i> تفاصيل الطلب
+                </h3>
+                <button onclick="closeModal('orderDetailsModal')" class="text-slate-300 hover:text-orange-400 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="orderDetailsBody" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto"></div>
         </div>
     </div>
 
@@ -1206,8 +1267,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function getOrderStatusLabel(status) {
             if (status === 'out_for_delivery') return 'سيصلك اليوم';
+            if (status === 'cancelled') return 'ملغي';
             if (status === 'prepared' || status === 'completed') return 'تم التحضير';
             return 'قيد المراجعة';
+        }
+
+        function isSameDayOrder(createdAt) {
+            if (!createdAt) return true;
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return String(createdAt).startsWith(`${yyyy}-${mm}-${dd}`);
         }
 
         function updateAuthButtonUI() {
@@ -1834,10 +1905,36 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             await runOrderTracking();
         }
 
+        const SUPPORT_PHONE = "01156994919";
+        let trackedOrdersCache = [];
+
+        function openSupportModal() {
+            openModal('supportModal');
+        }
+
+        function copySupportPhone() {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(SUPPORT_PHONE).then(() => {
+                    showToast('تم نسخ رقم خدمة العملاء: 01156994919');
+                }).catch(() => {
+                    showToast('رقم خدمة العملاء: 01156994919');
+                });
+            } else {
+                showToast('رقم خدمة العملاء: 01156994919');
+            }
+        }
+
+        function getPaymentMethodLabel(method) {
+            if (method === 'wallet') return 'محفظة إلكترونية';
+            if (method === 'instapay') return 'إنستا باي (InstaPay)';
+            return 'كاش عند الاستلام';
+        }
+
         async function runOrderTracking() {
             const queryId = document.getElementById('trackOrderIdInput').value.trim().toUpperCase();
-            const res = await fetch('/api/orders');
+            const res = await fetch('/api/orders?include_archive=1');
             const allOrders = await res.json();
+            trackedOrdersCache = allOrders;
             const area = document.getElementById('trackResultsArea');
 
             let matched = queryId
@@ -1845,20 +1942,152 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 : (myOrderIds.length ? allOrders.filter(o => myOrderIds.includes(o.order_id)) : allOrders.slice(-3));
 
             if (!matched.length) {
-                area.innerHTML = `<div class="text-center py-8 text-sm text-slate-500 font-bold">لم يتم العثور على طلب نشط بهذا الرقم (الطلبات التي انتقلت إلى الأرشيف تُعرض هناك).</div>`;
+                area.innerHTML = `<div class="text-center py-8 text-sm text-slate-500 font-bold">لم يتم العثور على طلب بهذا الرقم.</div>`;
                 return;
             }
 
-            area.innerHTML = matched.slice().reverse().map(o => `
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+            area.innerHTML = matched.slice().reverse().map(o => {
+                const isDelivery = o.status === 'out_for_delivery';
+                const isCancelled = o.status === 'cancelled';
+                const badgeClass = isCancelled ? 'bg-red-600' : (isDelivery ? 'bg-emerald-600' : 'bg-orange-500');
+                const deliveryNote = isDelivery
+                    ? `<div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-2 text-xs font-extrabold">
+                         <i class="fa-solid fa-truck-fast ml-1"></i> سيصل اليوم${o.delivery_window ? ` — ميعاد التوصيل: ${o.delivery_window}` : ''}
+                       </div>`
+                    : (o.delivery_window ? `<div class="text-xs text-sky-800 font-bold"><strong>ميعاد التوصيل المحدد:</strong> ${o.delivery_window}</div>` : '');
+
+                return `
+                <div onclick="openOrderDetailsModal('${o.order_id}')"
+                     class="bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-400 rounded-xl p-4 space-y-2 cursor-pointer transition">
                     <div class="flex justify-between items-center border-b pb-2">
-                        <span class="font-black text-sm">طلب #${o.order_id}</span>
-                        <span class="bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full">${getOrderStatusLabel(o.status)}</span>
+                        <span class="font-black text-sm text-slate-900">طلب #${o.order_id}</span>
+                        <span class="${badgeClass} text-white text-xs font-black px-3 py-1 rounded-full">${getOrderStatusLabel(o.status)}</span>
                     </div>
-                    <div class="text-xs text-slate-600"><strong>العنوان:</strong> ${o.address}</div>
-                    <div class="text-xs text-slate-600"><strong>الدفع:</strong> ${o.payment_method || 'cash'} ${o.payment_ref ? `(${o.payment_ref})` : ''}</div>
+                    ${deliveryNote}
+                    <div class="flex flex-wrap justify-between gap-2 text-xs text-slate-600">
+                        <span><strong>تاريخ الطلب:</strong> ${o.created_at || '-'}</span>
+                        <span class="font-black text-orange-600">الإجمالي: ${formatPrice(o.total || 0)} ج.م</span>
+                    </div>
+                    <div class="text-[11px] text-sky-700 font-bold pt-1">
+                        <i class="fa-solid fa-up-right-from-square ml-1"></i> اضغط لفتح نافذة تفاصيل الطلب وحالته وإمكانية الإلغاء
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function openOrderDetailsModal(orderId) {
+            let order = trackedOrdersCache.find(o => o.order_id === orderId);
+            if (!order) {
+                const res = await fetch('/api/orders?include_archive=1');
+                const allOrders = await res.json();
+                trackedOrdersCache = allOrders;
+                order = allOrders.find(o => o.order_id === orderId);
+            }
+            if (!order) return;
+
+            const isDelivery = order.status === 'out_for_delivery';
+            const isCancelled = order.status === 'cancelled';
+            const canCancel = !isDelivery && !isCancelled && order.status !== 'completed' && isSameDayOrder(order.created_at);
+            const badgeClass = isCancelled ? 'bg-red-600' : (isDelivery ? 'bg-emerald-600' : 'bg-orange-500');
+
+            const itemsHtml = (order.items || []).length
+                ? (order.items || []).map(item => `
+                    <div class="flex items-center gap-3 bg-slate-50 border rounded-xl p-2.5">
+                        <img src="${item.image || 'https://via.placeholder.com/80'}" class="w-12 h-12 object-cover bg-white rounded border">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-slate-900 line-clamp-1">${item.name}</div>
+                            <div class="text-[11px] text-slate-500">
+                                ${item.size ? `المقاس: ${SIZE_LABELS[item.size] || item.size}` : ''}
+                                ${item.color ? ` • اللون: ${item.color}` : ''}
+                                • الكمية: ${item.qty}
+                            </div>
+                        </div>
+                        <div class="text-xs font-black text-sky-800">${formatPrice((item.price || 0) * (item.qty || 1))} ج.م</div>
+                    </div>`).join('')
+                : `<div class="text-xs text-slate-500">لا توجد عناصر مسجلة.</div>`;
+
+            document.getElementById('orderDetailsTitle').innerHTML = `
+                <i class="fa-solid fa-receipt text-orange-400"></i> تفاصيل الطلب #${order.order_id}
+            `;
+
+            document.getElementById('orderDetailsBody').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border rounded-xl p-3.5">
+                    <div>
+                        <div class="text-[11px] text-slate-500 font-bold">حالة الطلب الحالية</div>
+                        <div class="text-xs text-slate-700 mt-0.5">تاريخ الإنشاء: <strong>${order.created_at || '-'}</strong></div>
+                    </div>
+                    <span class="${badgeClass} text-white text-xs font-black px-3.5 py-1.5 rounded-full">${getOrderStatusLabel(order.status)}</span>
                 </div>
-            `).join('');
+
+                ${isDelivery ? `
+                    <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-3 text-xs font-extrabold">
+                        <i class="fa-solid fa-truck-fast ml-1"></i> سيصلك اليوم${order.delivery_window ? ` — ميعاد التوصيل: ${order.delivery_window}` : ''}
+                    </div>` : (order.delivery_window ? `
+                    <div class="bg-sky-50 border border-sky-200 text-sky-900 rounded-xl p-3 text-xs font-bold">
+                        ميعاد التوصيل المحدد: ${order.delivery_window}
+                    </div>` : '')}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-50 border rounded-xl p-3 space-y-1">
+                        <div class="font-black text-slate-800">بيانات العميل</div>
+                        <div><strong>الاسم:</strong> ${order.customer_name || '-'}</div>
+                        <div><strong>الهاتف:</strong> ${order.phone || '-'}</div>
+                        <div><strong>العنوان:</strong> ${order.address || '-'}</div>
+                    </div>
+                    <div class="bg-slate-50 border rounded-xl p-3 space-y-1">
+                        <div class="font-black text-slate-800">بيانات الدفع والإجمالي</div>
+                        <div><strong>طريقة الدفع:</strong> ${getPaymentMethodLabel(order.payment_method)}</div>
+                        ${order.payment_ref ? `<div><strong>مرجع التحويل:</strong> ${order.payment_ref}</div>` : ''}
+                        <div class="text-sm font-black text-orange-600 pt-1">الإجمالي: ${formatPrice(order.total || 0)} ج.م</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="text-xs font-black text-slate-800">المنتجات المطلوبة</div>
+                    ${itemsHtml}
+                </div>
+
+                ${isCancelled && order.cancel_reason ? `
+                    <div class="bg-red-50 border border-red-200 text-red-800 rounded-xl p-3 text-xs font-bold">
+                        سبب الإلغاء: ${order.cancel_reason} ${order.cancelled_at ? `(${order.cancelled_at})` : ''}
+                    </div>` : ''}
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+                    <button type="button" onclick="closeModal('orderDetailsModal'); openSupportModal();"
+                            class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-bold">
+                        <i class="fa-solid fa-headset text-orange-500 ml-1"></i> خدمة العملاء (01156994919)
+                    </button>
+                    ${canCancel ? `
+                        <button type="button" onclick="cancelOrderByCustomer('${order.order_id}', true)"
+                                class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl text-xs font-black">
+                            <i class="fa-solid fa-ban ml-1"></i> إلغاء الطلب
+                        </button>` : `
+                        <span class="text-xs text-slate-500 font-bold">
+                            ${isCancelled ? 'الطلب ملغي' : (isDelivery ? 'لا يمكن الإلغاء بعد خروج الطلب للتوصيل' : 'الإلغاء متاح خلال نفس اليوم فقط')}
+                        </span>`}
+                </div>
+            `;
+            openModal('orderDetailsModal');
+        }
+
+        async function cancelOrderByCustomer(orderId, fromDetailsModal = false) {
+            const reason = prompt('سبب إلغاء الطلب (اختياري):', 'إلغاء خلال نفس اليوم');
+            if (reason === null) return;
+            const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/cancel`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason })
+            });
+            const data = await res.json();
+            if (!res.ok || data.status !== 'success') {
+                alert(data.message || 'تعذر إلغاء الطلب.');
+                return;
+            }
+            showToast(`تم إلغاء الطلب #${orderId}`);
+            await runOrderTracking();
+            if (fromDetailsModal) {
+                await openOrderDetailsModal(orderId);
+            }
         }
 
         function openWishlistModal() {
@@ -2114,16 +2343,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-2 text-xs">
                         <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-2 gap-2">
                             <span class="font-black text-orange-400 text-sm">طلب #${o.order_id}</span>
-                            <span class="px-2.5 py-0.5 rounded font-bold bg-sky-500/20 text-sky-300">${getOrderStatusLabel(o.status)}</span>
+                            <span class="px-2.5 py-0.5 rounded font-bold ${o.status === 'cancelled' ? 'bg-red-600/30 text-red-300' : 'bg-sky-500/20 text-sky-300'}">${getOrderStatusLabel(o.status)}</span>
                             <span class="text-slate-400">${o.created_at}</span>
                         </div>
                         <div><strong class="text-sky-400">العميل:</strong> ${o.customer_name} - ${o.phone} (${o.user_email || ''})</div>
                         <div><strong class="text-sky-400">العنوان:</strong> ${o.address}</div>
                         <div><strong class="text-amber-400">الدفع:</strong> ${o.payment_method || 'cash'} ${o.payment_ref ? `- مرجع: ${o.payment_ref}` : ''}</div>
+                        ${o.cancel_reason ? `<div class="text-red-300 font-bold"><strong>سبب الإلغاء:</strong> ${o.cancel_reason} (${o.cancelled_at || ''})</div>` : ''}
                         <div class="bg-slate-900 p-2.5 rounded-lg space-y-1">
                             ${(o.items || []).map(i => `<div>• ${i.name} ${i.size ? `[${i.size}]` : ''} ${i.color ? `[${i.color}]` : ''} (الكمية: ${i.qty})</div>`).join('')}
                         </div>
-                        <div class="flex flex-wrap gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <input type="text" id="deliveryWin_${o.order_id}" value="${o.delivery_window || ''}"
+                                   placeholder="ميعاد التوصيل (مثال: من 4 م إلى 7 م)"
+                                   class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-orange-500 min-w-[220px]">
                             <button onclick="setOrderStatus('${o.order_id}', 'prepared')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-black">تم التحضير</button>
                             <button onclick="setOrderStatus('${o.order_id}', 'out_for_delivery')" class="bg-orange-500 text-white px-3 py-1.5 rounded-lg text-xs font-black">سيصلك اليوم (نقل للأرشيف)</button>
                         </div>
@@ -2152,6 +2385,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                         <div><strong class="text-sky-400">العميل:</strong> ${o.customer_name} - ${o.phone} (${o.user_email || ''})</div>
                         <div><strong class="text-sky-400">العنوان:</strong> ${o.address}</div>
+                        ${o.delivery_window ? `<div><strong class="text-emerald-400">ميعاد التوصيل:</strong> ${o.delivery_window}</div>` : ''}
                         <div class="pt-1">
                             <button onclick="confirmCourierDelivered('${o.order_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-black">المندوب وصله</button>
                         </div>
@@ -2187,13 +2421,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function setOrderStatus(orderId, newStatus) {
+            const winInput = document.getElementById(`deliveryWin_${orderId}`);
+            const deliveryWindow = winInput ? winInput.value.trim() : '';
+            if (newStatus === 'out_for_delivery' && !deliveryWindow) {
+                alert('يرجى إدخال ميعاد التوصيل قبل نقل الطلب إلى "سيصلك اليوم".');
+                return;
+            }
             const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/status`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: newStatus })
+                body: JSON.stringify({ status: newStatus, delivery_window: deliveryWindow })
             });
             if (res.ok) {
-                showToast(newStatus === 'out_for_delivery' ? `تم نقل الطلب #${orderId} إلى الأرشيف` : `تم تحديث حالة الطلب #${orderId}`);
+                showToast(newStatus === 'out_for_delivery' ? `تم نقل الطلب #${orderId} إلى الأرشيف مع ميعاد التوصيل` : `تم تحديث حالة الطلب #${orderId}`);
                 loadAdminOrders();
                 loadAdminArchive();
             }
@@ -2462,6 +2702,17 @@ def api_orders():
     orders = load_json(ORDERS_FILE, [])
 
     if request.method == "GET":
+        include_archive = request.args.get("include_archive", "").lower() in ("1", "true", "yes")
+        if include_archive:
+            archived = load_json(ARCHIVE_ORDERS_FILE, [])
+            by_id = {}
+            for o in archived:
+                if o.get("order_id"):
+                    by_id[o["order_id"]] = o
+            for o in orders:
+                if o.get("order_id"):
+                    by_id[o["order_id"]] = o
+            return jsonify(list(by_id.values()))
         return jsonify(orders)
 
     if request.method == "POST":
@@ -2481,6 +2732,9 @@ def api_orders():
             "items": data.get("items", []),
             "total": data.get("total", 0),
             "status": "pending",
+            "delivery_window": "",
+            "cancel_reason": "",
+            "cancelled_at": "",
             "created_at": datetime.now().strftime("%Y-%m-%d %H:%M")
         }
         orders.append(new_order)
@@ -2529,6 +2783,7 @@ def api_inspections():
 def api_update_order_status(order_id):
     payload = request.json or {}
     new_status = str(payload.get("status", "")).strip()
+    delivery_window = str(payload.get("delivery_window", "")).strip()
     allowed = {"pending", "prepared", "out_for_delivery", "completed"}
     if new_status not in allowed:
         return jsonify({"status": "error", "message": "حالة غير صالحة."}), 400
@@ -2539,15 +2794,43 @@ def api_update_order_status(order_id):
         return jsonify({"status": "error", "message": "الطلب غير موجود."}), 404
 
     target["status"] = new_status
+    if delivery_window:
+        target["delivery_window"] = delivery_window
     if new_status == "out_for_delivery":
         target["archived_at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
         archived = load_json(ARCHIVE_ORDERS_FILE, [])
+        archived = [o for o in archived if o.get("order_id") != order_id]
         archived.append(target)
         save_json(ARCHIVE_ORDERS_FILE, archived)
         orders = [o for o in orders if o.get("order_id") != order_id]
 
     save_json(ORDERS_FILE, orders)
-    return jsonify({"status": "success", "status_value": new_status})
+    return jsonify({"status": "success", "status_value": new_status, "delivery_window": target.get("delivery_window", "")})
+
+
+@app.route("/api/orders/<order_id>/cancel", methods=["POST"])
+def api_cancel_order(order_id):
+    payload = request.json or {}
+    reason = str(payload.get("reason", "")).strip() or "إلغاء بواسطة العميل خلال نفس اليوم"
+
+    orders = load_json(ORDERS_FILE, [])
+    target = next((o for o in orders if o.get("order_id") == order_id), None)
+    if not target:
+        return jsonify({"status": "error", "message": "الطلب غير موجود أو تم نقله للتوصيل بالفعل."}), 404
+
+    if target.get("status") in ("out_for_delivery", "completed", "cancelled"):
+        return jsonify({"status": "error", "message": "لا يمكن إلغاء الطلب بعد خروجه للتوصيل."}), 400
+
+    created_str = str(target.get("created_at", ""))
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    if created_str and not created_str.startswith(today_str):
+        return jsonify({"status": "error", "message": "انتهت فترة الإلغاء؛ يُسمح بإلغاء الطلب خلال نفس اليوم فقط."}), 400
+
+    target["status"] = "cancelled"
+    target["cancel_reason"] = reason
+    target["cancelled_at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+    save_json(ORDERS_FILE, orders)
+    return jsonify({"status": "success", "order": target})
 
 
 if __name__ == "__main__":
