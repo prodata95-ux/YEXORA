@@ -1,12 +1,14 @@
 import os
 import json
 import uuid
+import base64
 import random
 import smtplib
 import tempfile
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
+import requests
 from flask import Flask, request, jsonify, render_template_string
 
 app = Flask(__name__)
@@ -23,6 +25,161 @@ SETTINGS_FILE = os.path.join(STORAGE_DIR, "yexora_settings.json")
 USERS_FILE = os.path.join(STORAGE_DIR, "yexora_users.json")
 
 PENDING_VERIFICATIONS = {}
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "").strip()
+SUPABASE_BUCKET = os.environ.get("SUPABASE_BUCKET", "product-images").strip()
+
+
+def supabase_enabled() -> bool:
+    return bool(SUPABASE_URL and SUPABASE_KEY)
+
+
+def supabase_headers(prefer: str = "") -> dict:
+    headers = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": f"Bearer {SUPABASE_KEY}",
+        "Content-Type": "application/json",
+    }
+    if prefer:
+        headers["Prefer"] = prefer
+    return headers
+
+
+def normalize_product_row(row: dict) -> dict:
+    def _as_list(val):
+        if isinstance(val, list):
+            return val
+        if isinstance(val, str) and val.strip():
+            try:
+                parsed = json.loads(val)
+                return parsed if isinstance(parsed, list) else []
+            except Exception:
+                return []
+        return []
+
+    def _as_dict(val):
+        if isinstance(val, dict):
+            return val
+        if isinstance(val, str) and val.strip():
+            try:
+                parsed = json.loads(val)
+                return parsed if isinstance(parsed, dict) else {}
+            except Exception:
+                return {}
+        return {}
+
+    return {
+        "id": row.get("id", ""),
+        "name": row.get("name", ""),
+        "brand": row.get("brand") or "YEXORA",
+        "category": row.get("category") or "إلكترونيات",
+        "original_price": float(row.get("original_price") or 0),
+        "price": float(row.get("price") or 0),
+        "in_stock": bool(row.get("in_stock", True)),
+        "is_flash_deal": bool(row.get("is_flash_deal", False)),
+        "is_hero_banner": bool(row.get("is_hero_banner", False)),
+        "available_colors": _as_list(row.get("available_colors")),
+        "sizes": _as_list(row.get("sizes")),
+        "rating": float(row.get("rating") or 5.0),
+        "reviews_count": int(row.get("reviews_count") or 1),
+        "images": _as_list(row.get("images")),
+        "description": row.get("description") or "",
+        "specs": _as_dict(row.get("specs")),
+    }
+
+
+def upload_image_if_data_uri(img_str: str) -> str:
+    if not isinstance(img_str, str) or not img_str.startswith("data:image/"):
+        return img_str
+    if not supabase_enabled():
+        return img_str
+    try:
+        header, b64_data = img_str.split(",", 1)
+        mime = header.split(";")[0].replace("data:", "").strip().lower()
+        ext_map = {
+            "image/jpeg": "jpg",
+            "image/jpg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp",
+            "image/gif": "gif",
+        }
+        ext = ext_map.get(mime, "png")
+        raw_bytes = base64.b64decode(b64_data)
+        object_path = f"products/{uuid.uuid4().hex}.{ext}"
+        upload_url = f"{SUPABASE_URL}/storage/v1/object/{SUPABASE_BUCKET}/{object_path}"
+        resp = requests.post(
+            upload_url,
+            headers={
+                "apikey": SUPABASE_KEY,
+                "Authorization": f"Bearer {SUPABASE_KEY}",
+                "Content-Type": mime or "application/octet-stream",
+                "x-upsert": "true",
+            },
+            data=raw_bytes,
+            timeout=25,
+        )
+        if resp.status_code in (200, 201):
+            return f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_BUCKET}/{object_path}"
+    except Exception:
+        pass
+    return img_str
+
+
+def delete_supabase_storage_images(images: list):
+    if not supabase_enabled() or not images:
+        return
+    prefix = f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_BUCKET}/"
+    paths = []
+    for img in images:
+        if isinstance(img, str) and img.startswith(prefix):
+            paths.append(img[len(prefix):])
+    if not paths:
+        return
+    try:
+        requests.delete(
+            f"{SUPABASE_URL}/storage/v1/object/{SUPABASE_BUCKET}",
+            headers=supabase_headers(),
+            json={"prefixes": paths},
+            timeout=15,
+        )
+    except Exception:
+        pass
+
+
+def sb_fetch_products() -> list:
+    url = f"{SUPABASE_URL}/rest/v1/products?select=*&order=created_at.desc"
+    resp = requests.get(url, headers=supabase_headers(), timeout=15)
+    resp.raise_for_status()
+    rows = resp.json() or []
+    return [normalize_product_row(r) for r in rows]
+
+
+def sb_upsert_product(product: dict) -> dict:
+    url = f"{SUPABASE_URL}/rest/v1/products?on_conflict=id"
+    resp = requests.post(
+        url,
+        headers=supabase_headers("resolution=merge-duplicates,return=representation"),
+        json=product,
+        timeout=15,
+    )
+    resp.raise_for_status()
+    rows = resp.json() or []
+    return normalize_product_row(rows[0]) if rows else normalize_product_row(product)
+
+
+def sb_delete_product(prod_id: str):
+    url = f"{SUPABASE_URL}/rest/v1/products?id=eq.{prod_id}"
+    resp = requests.get(url, headers=supabase_headers(), timeout=15)
+    images = []
+    if resp.ok:
+        rows = resp.json() or []
+        if rows:
+            images = rows[0].get("images") or []
+    del_resp = requests.delete(url, headers=supabase_headers(), timeout=15)
+    del_resp.raise_for_status()
+    delete_supabase_storage_images(images)
+
 
 DEFAULT_PRODUCTS = [
     {
@@ -217,6 +374,11 @@ def save_json(filepath, data):
 
 
 def load_products_persistent():
+    if supabase_enabled():
+        try:
+            return sb_fetch_products()
+        except Exception:
+            pass
     deleted_ids = set(load_json(DELETED_PRODUCTS_FILE, [], seed_if_missing=False))
     if not os.path.exists(DATA_FILE):
         initial = [p for p in DEFAULT_PRODUCTS if p["id"] not in deleted_ids]
@@ -230,7 +392,8 @@ def load_products_persistent():
 
 
 try:
-    load_products_persistent()
+    if not supabase_enabled():
+        load_products_persistent()
     load_json(ORDERS_FILE, [])
     load_json(ARCHIVE_ORDERS_FILE, [])
     load_json(INSPECTIONS_FILE, [])
@@ -1886,11 +2049,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 sizes,
                 images: adminTempImages.length ? adminTempImages : ['https://via.placeholder.com/400']
             };
-            await fetch('/api/products', {
+            const res = await fetch('/api/products', {
                 method: id ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
+            const data = await res.json();
+            if (!res.ok || data.status === 'error') {
+                alert(data.message || 'تعذر حفظ الصنف.');
+                return;
+            }
             resetAdminForm();
             await fetchProducts();
             renderAdminProducts();
@@ -1898,7 +2066,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function deleteAdminProduct(id) {
-            await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+            const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.status === 'error') {
+                alert(data.message || 'تعذر حذف الصنف.');
+                return;
+            }
             await fetchProducts();
             renderAdminProducts();
             showToast('تم حذف الصنف نهائياً');
@@ -2160,16 +2333,20 @@ def api_auth_verify_code():
 
 @app.route("/api/products", methods=["GET", "POST", "PUT", "DELETE"])
 def api_products():
-    products = load_products_persistent()
-
     if request.method == "GET":
-        return jsonify(products)
+        if supabase_enabled():
+            try:
+                return jsonify(sb_fetch_products())
+            except Exception as exc:
+                return jsonify({"error": f"Supabase GET failed: {exc}"}), 500
+        return jsonify(load_products_persistent())
 
     if request.method == "POST":
         data = request.json or {}
         new_id = f"prod_{uuid.uuid4().hex[:8]}"
-        deleted_ids = [pid for pid in load_json(DELETED_PRODUCTS_FILE, [], seed_if_missing=False) if pid != new_id]
-        save_json(DELETED_PRODUCTS_FILE, deleted_ids)
+        raw_images = data.get("images", []) or []
+        uploaded_images = [upload_image_if_data_uri(img) for img in raw_images]
+
         new_product = {
             "id": new_id,
             "name": data.get("name"),
@@ -2184,10 +2361,21 @@ def api_products():
             "sizes": data.get("sizes", []),
             "rating": 5.0,
             "reviews_count": 1,
-            "images": data.get("images", []),
+            "images": uploaded_images,
             "description": data.get("description", ""),
             "specs": data.get("specs", {})
         }
+
+        if supabase_enabled():
+            try:
+                saved = sb_upsert_product(new_product)
+                return jsonify({"status": "success", "product": saved})
+            except Exception as exc:
+                return jsonify({"status": "error", "message": f"Supabase POST failed: {exc}"}), 500
+
+        deleted_ids = [pid for pid in load_json(DELETED_PRODUCTS_FILE, [], seed_if_missing=False) if pid != new_id]
+        save_json(DELETED_PRODUCTS_FILE, deleted_ids)
+        products = load_products_persistent()
         products.insert(0, new_product)
         save_json(DATA_FILE, products)
         return jsonify({"status": "success", "product": new_product})
@@ -2195,6 +2383,44 @@ def api_products():
     if request.method == "PUT":
         data = request.json or {}
         prod_id = data.get("id")
+        if not prod_id:
+            return jsonify({"status": "error", "message": "Missing id"}), 400
+
+        raw_images = data.get("images")
+        uploaded_images = [upload_image_if_data_uri(img) for img in raw_images] if raw_images else None
+
+        if supabase_enabled():
+            try:
+                existing_rows = requests.get(
+                    f"{SUPABASE_URL}/rest/v1/products?id=eq.{prod_id}&select=*",
+                    headers=supabase_headers(),
+                    timeout=15,
+                ).json() or []
+                current = normalize_product_row(existing_rows[0]) if existing_rows else {"id": prod_id}
+                updated = {
+                    "id": prod_id,
+                    "name": data.get("name", current.get("name", "")),
+                    "brand": data.get("brand", current.get("brand", "YEXORA")),
+                    "category": data.get("category", current.get("category", "إلكترونيات")),
+                    "original_price": float(data.get("original_price", current.get("original_price", 0))),
+                    "price": float(data.get("price", current.get("price", 0))),
+                    "in_stock": bool(data.get("in_stock", current.get("in_stock", True))),
+                    "is_flash_deal": bool(data.get("is_flash_deal", current.get("is_flash_deal", False))),
+                    "is_hero_banner": bool(data.get("is_hero_banner", current.get("is_hero_banner", False))),
+                    "available_colors": data.get("available_colors", current.get("available_colors", [])),
+                    "sizes": data.get("sizes", current.get("sizes", [])),
+                    "rating": current.get("rating", 5.0),
+                    "reviews_count": current.get("reviews_count", 1),
+                    "images": uploaded_images if uploaded_images is not None else current.get("images", []),
+                    "description": data.get("description", current.get("description", "")),
+                    "specs": data.get("specs", current.get("specs", {})),
+                }
+                saved = sb_upsert_product(updated)
+                return jsonify({"status": "success", "product": saved})
+            except Exception as exc:
+                return jsonify({"status": "error", "message": f"Supabase PUT failed: {exc}"}), 500
+
+        products = load_products_persistent()
         for p in products:
             if p["id"] == prod_id:
                 p["name"] = data.get("name", p["name"])
@@ -2208,8 +2434,8 @@ def api_products():
                 p["available_colors"] = data.get("available_colors", p.get("available_colors", []))
                 p["sizes"] = data.get("sizes", p.get("sizes", []))
                 p["description"] = data.get("description", p["description"])
-                if data.get("images"):
-                    p["images"] = data["images"]
+                if uploaded_images:
+                    p["images"] = uploaded_images
                 break
         save_json(DATA_FILE, products)
         return jsonify({"status": "success"})
@@ -2217,10 +2443,16 @@ def api_products():
     if request.method == "DELETE":
         prod_id = request.args.get("id")
         if prod_id:
+            if supabase_enabled():
+                try:
+                    sb_delete_product(prod_id)
+                    return jsonify({"status": "deleted"})
+                except Exception as exc:
+                    return jsonify({"status": "error", "message": f"Supabase DELETE failed: {exc}"}), 500
             deleted_ids = set(load_json(DELETED_PRODUCTS_FILE, [], seed_if_missing=False))
             deleted_ids.add(prod_id)
             save_json(DELETED_PRODUCTS_FILE, list(deleted_ids))
-            products = [p for p in products if p["id"] != prod_id]
+            products = [p for p in load_products_persistent() if p["id"] != prod_id]
             save_json(DATA_FILE, products)
         return jsonify({"status": "deleted"})
 
